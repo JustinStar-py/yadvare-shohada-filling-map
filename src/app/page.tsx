@@ -20,6 +20,7 @@ import { getOrCreateVisitorId } from "@/lib/client/visitor-id";
 import { drainOutbox, enqueueSalawat, subscribeOutbox } from "@/lib/client/salawat-outbox";
 import OnboardingTour from "@/components/OnboardingTour";
 import MemorialIntro from "@/components/MemorialIntro";
+import { useYaldaTheme } from "@/lib/client/yalda";
 
 // Mission-state rank used to reconcile concurrent server updates with local
 // optimistic state: a server update must never regress a locally reached state.
@@ -31,6 +32,12 @@ const STATE_PRECEDENCE: Record<string, number> = {
 };
 
 export default function HomePage() {
+  const {
+    enabled: yaldaEnabled,
+    inSeason: yaldaInSeason,
+    mounted: yaldaMounted,
+    toggle: handleToggleYalda,
+  } = useYaldaTheme();
   const [state, setState] = useState<PublicCampaignState | null>(null);
   const [loading, setLoading] = useState(true);
   const [isTourOpen, setIsTourOpen] = useState(false);
@@ -165,6 +172,7 @@ export default function HomePage() {
       });
     }
   }, [
+    state?.settings,
     state?.settings?.enableAmbientSound,
     state?.settings?.ambientSoundVolume,
     state?.settings?.enablePlaygroundMusic,
@@ -904,7 +912,10 @@ export default function HomePage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#090d16] text-slate-100 relative overflow-x-hidden flex flex-col justify-between selection:bg-amber-500 selection:text-slate-950">
+    <div
+      data-yalda={yaldaEnabled ? "on" : undefined}
+      className="min-h-screen bg-[#090d16] text-slate-100 relative overflow-x-hidden flex flex-col justify-between selection:bg-amber-500 selection:text-slate-950"
+    >
       {/* Background Starfield & Particle Atmosphere */}
       <AtmosphereCanvas
         fuelPercentage={fuelPercentage}
@@ -940,6 +951,9 @@ export default function HomePage() {
           userMission={userMission}
           onOpenMissionCard={handleOpenMissionCard}
           onRenewMission={handleRenewMission}
+          yaldaEnabled={yaldaEnabled}
+          showYaldaToggle={yaldaMounted && (yaldaInSeason || yaldaEnabled)}
+          onToggleYalda={handleToggleYalda}
         />
 
         {/* Below-the-fold Secondary Remembrance & Info Sections */}

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Volume2, VolumeX, HelpCircle, Gauge } from "lucide-react";
 import YadvareLogo from "@/components/ui/YadvareLogo";
 import { soundEngine } from "@/lib/client/procedural-audio";
@@ -17,6 +18,7 @@ export default function Header({ tehranDate, onStartTour }: HeaderProps) {
   const [mounted, setMounted] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const liteMode = useLiteMode();
+  const router = useRouter();
 
   useEffect(() => {
     setMounted(true);
@@ -33,7 +35,7 @@ export default function Header({ tehranDate, onStartTour }: HeaderProps) {
         (e.ctrlKey && e.shiftKey && (e.key === "A" || e.key === "a")) ||
         (e.altKey && (e.key === "a" || e.key === "A"))
       ) {
-        window.location.href = "/admin";
+        router.push("/admin");
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -42,7 +44,7 @@ export default function Header({ tehranDate, onStartTour }: HeaderProps) {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, []);
+  }, [router]);
 
   const handleToggleAudio = () => {
     const muted = soundEngine.toggleMute();

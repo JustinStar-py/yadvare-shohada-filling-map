@@ -11,7 +11,8 @@ import { useCountUp } from "@/lib/client/use-count-up";
 import { Calendar, Target, Sparkles, Rocket, Mail } from "lucide-react";
 import { UserDailyMission } from "@/components/DailyMissionTourModal";
 import MemorialDialogModal from "./MemorialDialogModal";
-import { MissileModel } from "./engine/missile-catalog";
+import YaldaCountdown from "./YaldaCountdown";
+import YaldaScene from "./YaldaScene";
 
 interface HeroSectionProps {
   campaignState: PublicCampaignState;
@@ -28,6 +29,9 @@ interface HeroSectionProps {
   userMission?: UserDailyMission | null;
   onOpenMissionCard?: () => void;
   onRenewMission?: () => void;
+  yaldaEnabled?: boolean;
+  showYaldaToggle?: boolean;
+  onToggleYalda?: () => void;
 }
 
 export default function HeroSection({
@@ -43,7 +47,9 @@ export default function HeroSection({
   energyBurstTrigger,
   userMission,
   onOpenMissionCard,
-  onRenewMission,
+  yaldaEnabled = false,
+  showYaldaToggle = false,
+  onToggleYalda,
 }: HeroSectionProps) {
   const { mission, daysRemaining, campaignPhase } = campaignState;
   const activeMissile = campaignState.settings.activeMissileModel || "kheibar";
@@ -79,7 +85,7 @@ export default function HeroSection({
     <section className="relative w-full h-[100dvh] min-h-[100dvh] flex flex-col items-center justify-between px-3 pt-[max(5.25rem,calc(env(safe-area-inset-top)+4.75rem))] pb-[max(0.75rem,env(safe-area-inset-bottom))] z-10">
       {/* ── Top: Unified Memorial Context Ribbon ── */}
       <div
-        className={`relative flex flex-col items-center gap-1 text-center shrink-0 z-30 pointer-events-auto transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`relative flex flex-col items-center gap-1.5 text-center shrink-0 z-30 pointer-events-auto transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           isCinematicActive
             ? "-translate-y-20 opacity-0 pointer-events-none scale-95"
             : "translate-y-0 opacity-100 scale-100"
@@ -109,10 +115,43 @@ export default function HeroSection({
             اطلاعات مراسم ↗
           </span>
         </button>
+
+        {/* ── Yalda Countdown & Theme Toggle Pill ── */}
+        {(yaldaEnabled || showYaldaToggle) && (
+          <div className="flex flex-wrap items-center justify-center gap-1.5 pointer-events-auto">
+            {yaldaEnabled && <YaldaCountdown />}
+            {showYaldaToggle && onToggleYalda && (
+              <button
+                type="button"
+                onClick={onToggleYalda}
+                aria-pressed={yaldaEnabled}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold cursor-pointer ios-press transition-colors ${
+                  yaldaEnabled
+                    ? "bg-[#2a0e14]/88 border border-amber-400/45 text-amber-200 hover:border-amber-300/80 shadow-[0_4px_14px_rgba(127,29,29,0.4)]"
+                    : "liquid-glass-pill text-slate-300 hover:text-amber-200 hover:border-amber-400/45"
+                }`}
+                title={yaldaEnabled ? "خاموش کردن تم یلدا" : "روشن کردن تم یلدا"}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    yaldaEnabled
+                      ? "bg-red-500 shadow-[0_0_6px_rgba(220,38,38,0.9)]"
+                      : "bg-slate-400"
+                  }`}
+                />
+                <span>تم یلدا</span>
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
+      {/* ── Bottom-Anchored Yalda Scene (behind 3D rocket canvas, above AtmosphereCanvas) ── */}
+      {yaldaEnabled && <YaldaScene isCinematicActive={isCinematicActive} />}
+
       {/* ── Full-Viewport 3D Rocket Stage Canvas ── */}
-      <div className="absolute inset-0 w-full h-full pointer-events-none z-0">
+      <div className="absolute inset-0 w-full h-full pointer-events-none z-[1]">
         <div
           data-tour="rocket"
           className="absolute left-1/2 top-[46%] -translate-x-1/2 -translate-y-1/2 w-48 sm:w-56 md:w-64 h-[280px] sm:h-[340px] md:h-[400px] pointer-events-none"

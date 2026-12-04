@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import NextImage from "next/image";
 import MartyrTulipIcon from "./ui/MartyrTulipIcon";
 
 interface Portrait {
@@ -47,15 +48,15 @@ function PortraitTile({ p }: { p: Portrait }) {
       >
         <MartyrTulipIcon glow={false} className="w-1/2 h-1/2" />
       </div>
-      <img
+      <NextImage
         src={p.photoUrl}
         alt=""
         aria-hidden="true"
-        draggable={false}
+        fill
+        sizes="(max-width: 768px) 50vw, 25vw"
         onLoad={() => setLoaded(true)}
         loading="eager"
-        decoding="async"
-        className={`h-full w-full object-cover saturate-[0.82] transition-opacity duration-[1200ms] ease-out ${
+        className={`object-cover saturate-[0.82] transition-opacity duration-[1200ms] ease-out ${
           loaded ? "opacity-70" : "opacity-0"
         }`}
       />

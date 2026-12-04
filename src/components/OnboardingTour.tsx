@@ -272,7 +272,6 @@ export default function OnboardingTour({ isOpen, onClose, onComplete }: Onboardi
   const [spotlightRects, setSpotlightRects] = useState<SpotlightRect[]>([]);
   const [viewport, setViewport] = useState({ width: 1000, height: 800 });
   const [tooltipPos, setTooltipPos] = useState<TooltipPlacement | null>(null);
-  const animFrameRef = useRef<number | null>(null);
   // Real measured card height per step (the card is ~2x taller than it looks
   // in code, so a hardcoded guess always misplaces it). Reposition attempts
   // are capped per step so measurement can never loop.
@@ -379,6 +378,35 @@ export default function OnboardingTour({ isOpen, onClose, onComplete }: Onboardi
     [findElements]
   );
 
+  const handleComplete = useCallback(() => {
+    try {
+      localStorage.setItem("yadvare_tour_completed_v1", "true");
+    } catch {}
+    if (onComplete) onComplete();
+    onClose();
+  }, [onComplete, onClose]);
+
+  const handleSkip = useCallback(() => {
+    try {
+      localStorage.setItem("yadvare_tour_completed_v1", "true");
+    } catch {}
+    onClose();
+  }, [onClose]);
+
+  const handleNext = useCallback(() => {
+    if (currentStepIndex < TOUR_STEPS.length - 1) {
+      goToStep(currentStepIndex + 1);
+    } else {
+      handleComplete();
+    }
+  }, [currentStepIndex, goToStep, handleComplete]);
+
+  const handlePrev = useCallback(() => {
+    if (currentStepIndex > 0) {
+      goToStep(currentStepIndex - 1);
+    }
+  }, [currentStepIndex, goToStep]);
+
   const prevIsOpenRef = useRef(false);
 
   // When tour opens (transition from false to true), ALWAYS restart from the very first step (Step 1) and scroll to top
@@ -433,7 +461,7 @@ export default function OnboardingTour({ isOpen, onClose, onComplete }: Onboardi
       window.removeEventListener("keydown", onKeyDown);
       cancelAnimationFrame(animId);
     };
-  }, [isOpen, currentStepIndex, updateGeometry]);
+  }, [isOpen, currentStepIndex, updateGeometry, handleNext, handlePrev, handleSkip]);
 
   // Measure the real card height after paint and reposition once if the guess
   // was off — this is what guarantees the card never covers the yellow rim.
@@ -451,35 +479,6 @@ export default function OnboardingTour({ isOpen, onClose, onComplete }: Onboardi
     repositionAttemptsRef.current[currentStepIndex] = attempts + 1;
     updateGeometry(currentStepIndex);
   }, [isOpen, currentStepIndex, tooltipPos, updateGeometry]);
-
-  const handleNext = () => {
-    if (currentStepIndex < TOUR_STEPS.length - 1) {
-      goToStep(currentStepIndex + 1);
-    } else {
-      handleComplete();
-    }
-  };
-
-  const handlePrev = () => {
-    if (currentStepIndex > 0) {
-      goToStep(currentStepIndex - 1);
-    }
-  };
-
-  const handleComplete = () => {
-    try {
-      localStorage.setItem("yadvare_tour_completed_v1", "true");
-    } catch {}
-    if (onComplete) onComplete();
-    onClose();
-  };
-
-  const handleSkip = () => {
-    try {
-      localStorage.setItem("yadvare_tour_completed_v1", "true");
-    } catch {}
-    onClose();
-  };
 
   if (!isOpen) return null;
 

@@ -316,13 +316,13 @@ export class CampaignService {
       };
     });
 
-    if (outcome.pendingBroadcast) {
-      const assignedSeq = sseBroadcaster.broadcast("salawat_update", outcome.pendingBroadcast);
-      const { pendingBroadcast: _dropped, ...rest } = outcome;
-      return { ...rest, seq: assignedSeq };
-    }
-    const { pendingBroadcast: _dropped, ...rest } = outcome;
-    return { ...rest, seq: sseBroadcaster.getCurrentSeq() };
+    const seq = outcome.pendingBroadcast
+      ? sseBroadcaster.broadcast("salawat_update", outcome.pendingBroadcast)
+      : sseBroadcaster.getCurrentSeq();
+    // Strip the internal pendingBroadcast payload before returning to the caller.
+    const { pendingBroadcast: _pendingBroadcast, ...rest } = outcome;
+    void _pendingBroadcast;
+    return { ...rest, seq };
   }
 
   /**

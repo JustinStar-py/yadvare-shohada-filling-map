@@ -571,7 +571,11 @@ body {
   .emil-stagger-1,
   .emil-stagger-2,
   .emil-stagger-3,
-  .emil-stagger-4 {
+  .emil-stagger-4,
+  .yalda-glow-pulse,
+  .yalda-pomegranate-sway,
+  .yalda-candle-flicker,
+  .yalda-candle-halo {
     animation: none !important;
   }
 
@@ -754,4 +758,86 @@ body {
   .memorial-line-leaving {
     animation-duration: 0.2s !important;
   }
+}
+
+/* ─────────────────────────────────────────────
+   Yalda Night Theme — additive tokens & GPU-only motion
+   Transform/opacity only; disabled under prefers-reduced-motion
+   and omitted in lite mode.
+────────────────────────────────────────────── */
+:root {
+  --yalda-plum: #2a0e14;
+  --yalda-crimson: #7f1d1d;
+  --yalda-pomegranate: #dc2626;
+  --yalda-amber: #f59e0b;
+  --yalda-gold: #fbbf24;
+}
+
+@keyframes yaldaGlowPulse {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.045);
+  }
+}
+
+@keyframes yaldaPomegranateSway {
+  0%,
+  100% {
+    transform: rotate(0deg) translate(154px, 186px);
+  }
+  50% {
+    transform: rotate(1.6deg) translate(154px, 186px);
+  }
+}
+
+@keyframes yaldaCandleFlicker {
+  0%,
+  100% {
+    opacity: 0.96;
+    transform: scaleX(1) scaleY(1);
+  }
+  30% {
+    opacity: 1;
+    transform: scaleX(0.95) scaleY(1.08);
+  }
+  65% {
+    opacity: 0.88;
+    transform: scaleX(1.05) scaleY(0.94);
+  }
+}
+
+@keyframes yaldaCandleHalo {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  45% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.82;
+  }
+}
+
+.yalda-glow-pulse {
+  animation: yaldaGlowPulse 6.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.yalda-pomegranate-sway {
+  transform-box: view-box;
+  animation: yaldaPomegranateSway 7.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.yalda-candle-flicker {
+  transform-box: view-box;
+  animation: yaldaCandleFlicker 2.4s ease-in-out infinite;
+}
+
+.yalda-candle-halo {
+  animation: yaldaCandleHalo 3.1s ease-in-out infinite;
 }

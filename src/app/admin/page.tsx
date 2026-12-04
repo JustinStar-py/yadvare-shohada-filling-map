@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import YadvareLogo from "@/components/ui/YadvareLogo";
 import {
@@ -92,7 +92,7 @@ export default function AdminPage() {
   };
 
   // Check login & load data
-  const loadAdminData = async () => {
+  const loadAdminData = useCallback(async () => {
     setLoading(true);
     try {
       const res = await fetch("/api/admin/data", { credentials: "same-origin" });
@@ -112,9 +112,9 @@ export default function AdminPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const checkAuthAndLoad = async () => {
+  const checkAuthAndLoad = useCallback(async () => {
     setLoading(true);
     try {
       const authRes = await fetch("/api/admin/auth", { credentials: "same-origin" });
@@ -133,12 +133,12 @@ export default function AdminPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [loadAdminData]);
 
   useEffect(() => {
     loadAdminData();
     checkAuthAndLoad();
-  }, []);
+  }, [loadAdminData, checkAuthAndLoad]);
 
   const showNotification = (text: string, type: "success" | "error" = "success") => {
     setActionMessage({ text, type });

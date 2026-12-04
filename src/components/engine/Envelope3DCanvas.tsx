@@ -24,13 +24,15 @@ export default function Envelope3DCanvas({
 }: Envelope3DCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const isOpenRef = useRef(isOpen);
-  isOpenRef.current = isOpen;
-
   const onOpenRef = useRef(onOpen);
-  onOpenRef.current = onOpen;
-
   const onReadyRef = useRef(onReady);
-  onReadyRef.current = onReady;
+
+  // Keep the latest props in refs after render (never assign refs during render).
+  useEffect(() => {
+    isOpenRef.current = isOpen;
+    onOpenRef.current = onOpen;
+    onReadyRef.current = onReady;
+  });
 
   useEffect(() => {
     const container = containerRef.current;

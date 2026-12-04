@@ -26,7 +26,7 @@ export default function YadvareLogo({
         width={size}
         height={size}
         priority={priority}
-        loading="eager"
+        loading={loading}
         className="w-full h-full object-contain select-none pointer-events-none drop-shadow-sm"
       />
     </div>

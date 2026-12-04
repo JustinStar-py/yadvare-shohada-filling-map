@@ -3,7 +3,7 @@
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import { soundEngine } from "@/lib/client/procedural-audio";
 import { generateUUID, toPersianDigits } from "@/lib/utils";
-import { Sparkles, ShieldAlert } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 import { SalawatSubmissionResponse } from "@/types/campaign";
 import { getOrCreateVisitorId } from "@/lib/client/visitor-id";
 
@@ -47,9 +47,7 @@ export default function SalawatButton({
 
   // Anti-spam & batch states
   const [isCoolingDown, setIsCoolingDown] = useState(false);
-  const [pendingBatchCount, setPendingBatchCount] = useState(0);
   const [spamWarning, setSpamWarning] = useState<string | null>(null);
-  const [batchSuccessToast, setBatchSuccessToast] = useState(false);
 
   const rippleIdRef = useRef(0);
   const orbIdRef = useRef(0);
@@ -240,7 +238,6 @@ export default function SalawatButton({
       // Update pending batch count
       const nextBatchCount = pendingBatchCountRef.current + 1;
       pendingBatchCountRef.current = nextBatchCount;
-      setPendingBatchCount(nextBatchCount);
 
       // Clear any pending idle flush timer
       if (idleTimerRef.current) {
@@ -253,16 +250,12 @@ export default function SalawatButton({
         // Send batch of 5 to server!
         flushBatch(BATCH_SIZE);
         pendingBatchCountRef.current = 0;
-        setPendingBatchCount(0);
-        setBatchSuccessToast(true);
-        setTimeout(() => setBatchSuccessToast(false), 2400);
       } else {
         // Idle flush timer: if user stops clicking for 8s, flush partial batch
         idleTimerRef.current = setTimeout(() => {
           if (pendingBatchCountRef.current > 0) {
             flushBatch(pendingBatchCountRef.current);
             pendingBatchCountRef.current = 0;
-            setPendingBatchCount(0);
           }
         }, 8000);
       }

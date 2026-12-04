@@ -4,7 +4,6 @@ import {
   DailyMission,
   MartyrProfile,
   ConstellationStar,
-  AdminAuditLog,
   DEFAULT_SHARE_MESSAGE,
 } from "@/types/campaign";
 import { getShahidiehMartyrProfiles } from "@/lib/data/shohada-shahidieh";

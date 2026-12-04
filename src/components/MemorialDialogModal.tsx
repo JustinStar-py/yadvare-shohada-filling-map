@@ -6,9 +6,7 @@ import {
   Calendar,
   Clock,
   MapPin,
-  Radio,
   X,
-  Share2,
   Navigation,
   CalendarPlus,
   Check,
@@ -66,7 +64,6 @@ export default function MemorialDialogModal({
   memorialTime = "19:00",
   memorialLocation,
   daysRemaining,
-  dayNumber,
   campaignPhase,
   customShareMessage,
 }: MemorialDialogModalProps) {

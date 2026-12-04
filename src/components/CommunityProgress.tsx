@@ -15,8 +15,6 @@ interface CommunityProgressProps {
 export default function CommunityProgress({
   mission,
   fillPercentage,
-  onReplayLaunch,
-  disabled = false,
 }: CommunityProgressProps) {
   const { state } = mission;
   const percentage = Math.min(100, Math.max(0, fillPercentage));

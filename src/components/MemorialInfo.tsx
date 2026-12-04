@@ -2,7 +2,7 @@
 
 import React from "react";
 import { formatJalaliDate } from "@/lib/utils";
-import { Calendar, MapPin, Radio, Clock } from "lucide-react";
+import { Calendar, MapPin, Clock } from "lucide-react";
 import MemorialCountdown from "./MemorialCountdown";
 
 interface MemorialInfoProps {

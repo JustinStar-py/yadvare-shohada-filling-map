@@ -1,5 +1,4 @@
 import fs from "fs";
-import path from "path";
 
 const names = JSON.parse(fs.readFileSync("src/lib/data/shohada-shahidieh.json", "utf8"));
 

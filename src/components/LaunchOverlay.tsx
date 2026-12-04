@@ -95,7 +95,7 @@ export default function LaunchOverlay({
       clearInterval(timer);
       soundEngine.onMissileLaunchEnd();
     };
-  }, [isOpen]);
+  }, [isOpen, missileModel]);
 
   if (!isOpen) return null;
 
