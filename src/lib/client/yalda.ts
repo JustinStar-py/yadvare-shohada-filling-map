@@ -20,6 +20,27 @@ const AFTER_WINDOW_MS = 24 * MS_PER_HOUR;
 export const LEGACY_YALDA_THEME_STORAGE_KEY = "yadvare-yalda-theme";
 const YALDA_THEME_EVENT = "yadvare:yalda-theme-change";
 
+/** Centralized, memorial-toned copy for Yalda theme (overridable by admin greeting). */
+export const YALDA_COPY = {
+  nightGreetingDefault: "شب یلدا را با یاد شهدا به صبح می‌رسانیم",
+  afterMessage: "یلدا گذشت؛ روزها بلندتر و نزدیک‌تر به یادواره",
+  beforeWithDays: (daysFa: string, hoursFa: string) =>
+    `${daysFa} روز و ${hoursFa} ساعت تا بلندترین شب سال`,
+  beforeDaysOnly: (daysFa: string) =>
+    `${daysFa} روز تا بلندترین شب سال`,
+  beforeWithHours: (hoursFa: string, minutesFa: string) =>
+    `${hoursFa} ساعت و ${minutesFa} دقیقه تا بلندترین شب سال`,
+  toggleLabel: "تم یلدا",
+  toggleOnTitle: "خاموش کردن تم یلدا",
+  toggleOffTitle: "روشن کردن تم یلدا",
+  pomegranateCounter: (countFa: string) => `${countFa} دانه انار به یاد شهدا`,
+} as const;
+
+export function resolveYaldaGreeting(adminGreeting?: string | null): string {
+  const trimmed = adminGreeting?.trim();
+  return trimmed && trimmed.length > 0 ? trimmed : YALDA_COPY.nightGreetingDefault;
+}
+
 export type SeasonalThemeMode = "auto" | "on" | "off";
 export type YaldaPhase = "before" | "night" | "after";
 

@@ -8,6 +8,8 @@ import {
   isYaldaSeason,
   getYaldaStorageKey,
   resolveYaldaEnabled,
+  resolveYaldaGreeting,
+  YALDA_COPY,
 } from "./yalda.ts";
 
 const at = (iso) => Date.parse(iso);
@@ -116,5 +118,16 @@ describe("resolveYaldaEnabled", () => {
       resolveYaldaEnabled({ adminMode: "auto", allowUserToggle: true, userOverride: null, inSeason: false }),
       false
     );
+  });
+});
+
+describe("YALDA_COPY & resolveYaldaGreeting", () => {
+  it("falls back to memorial-toned default when admin greeting is blank", () => {
+    assert.equal(resolveYaldaGreeting(undefined), YALDA_COPY.nightGreetingDefault);
+    assert.equal(resolveYaldaGreeting("   "), YALDA_COPY.nightGreetingDefault);
+  });
+
+  it("uses trimmed admin override when provided", () => {
+    assert.equal(resolveYaldaGreeting("  یلدای شهدا مبارک  "), "یلدای شهدا مبارک");
   });
 });

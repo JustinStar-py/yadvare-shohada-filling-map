@@ -6,10 +6,11 @@ import {
   getEffectiveYaldaNow,
   getYaldaPhase,
   getYaldaRemaining,
+  resolveYaldaGreeting,
+  YALDA_COPY,
   YaldaPhase,
   YaldaRemaining,
 } from "@/lib/client/yalda";
-import { DEFAULT_YALDA_GREETING } from "@/types/campaign";
 
 interface YaldaCountdownProps {
   className?: string;
@@ -113,13 +114,13 @@ export default function YaldaCountdown({
         className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#2a0e14]/80 border border-amber-400/25 text-amber-200/90 ${className}`}
       >
         <PomegranateIcon className="w-3.5 h-3.5 shrink-0" />
-        <span>یلدا گذشت؛ روزها بلندتر و نزدیک‌تر به یادواره</span>
+        <span>{YALDA_COPY.afterMessage}</span>
       </span>
     );
   }
 
   if (activePhase === "night") {
-    const nightMessage = greeting?.trim() || DEFAULT_YALDA_GREETING;
+    const nightMessage = resolveYaldaGreeting(greeting);
     return (
       <div
         dir="rtl"
@@ -136,8 +137,10 @@ export default function YaldaCountdown({
   const { days, hours, minutes } = snapshot.remaining;
   const label =
     days > 0
-      ? `${toPersianDigits(days)} روز و ${toPersianDigits(hours)} ساعت تا شب یلدا`
-      : `${toPersianDigits(hours)} ساعت و ${toPersianDigits(minutes)} دقیقه تا شب یلدا`;
+      ? hours > 0
+        ? YALDA_COPY.beforeWithDays(toPersianDigits(days), toPersianDigits(hours))
+        : YALDA_COPY.beforeDaysOnly(toPersianDigits(days))
+      : YALDA_COPY.beforeWithHours(toPersianDigits(hours), toPersianDigits(minutes));
 
   return (
     <span

@@ -13,7 +13,7 @@ import { UserDailyMission } from "@/components/DailyMissionTourModal";
 import MemorialDialogModal from "./MemorialDialogModal";
 import YaldaCountdown from "./YaldaCountdown";
 import YaldaScene from "./YaldaScene";
-import type { YaldaPhase } from "@/lib/client/yalda";
+import { YALDA_COPY, type YaldaPhase } from "@/lib/client/yalda";
 
 interface HeroSectionProps {
   campaignState: PublicCampaignState;
@@ -143,7 +143,7 @@ export default function HeroSection({
                     ? "bg-[#2a0e14]/88 border border-amber-400/45 text-amber-200 hover:border-amber-300/80 shadow-[0_4px_14px_rgba(127,29,29,0.4)]"
                     : "liquid-glass-pill text-slate-300 hover:text-amber-200 hover:border-amber-400/45"
                 }`}
-                title={yaldaEnabled ? "خاموش کردن تم یلدا" : "روشن کردن تم یلدا"}
+                title={yaldaEnabled ? YALDA_COPY.toggleOnTitle : YALDA_COPY.toggleOffTitle}
               >
                 <span
                   aria-hidden="true"
@@ -153,7 +153,7 @@ export default function HeroSection({
                       : "bg-slate-400"
                   }`}
                 />
-                <span>تم یلدا</span>
+                <span>{YALDA_COPY.toggleLabel}</span>
               </button>
             )}
           </div>
