@@ -938,6 +938,7 @@ export default function HomePage() {
         hasLiftedOff={hasLiftedOff}
         constellation={state.constellation}
         readyBloomTrigger={readyBloomTrigger}
+        yaldaSnow={yaldaEnabled && (state.settings.yaldaSnow ?? false)}
       />
 
       {/* Header Bar: Fixed overlay at top, floats seamlessly over the celestial sky without displacing layout */}

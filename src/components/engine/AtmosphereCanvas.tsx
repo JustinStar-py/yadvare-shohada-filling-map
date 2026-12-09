@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import { ConstellationStar } from "@/types/campaign";
-import { detectRenderQuality, getDprCap, RenderQuality } from "@/lib/client/quality";
+import { detectRenderQuality, getDprCap, isMobileDevice, RenderQuality, useLiteMode } from "@/lib/client/quality";
 
 interface AtmosphereCanvasProps {
   fuelPercentage: number;
@@ -10,6 +10,17 @@ interface AtmosphereCanvasProps {
   hasLiftedOff: boolean;
   constellation: ConstellationStar[];
   readyBloomTrigger: number;
+  yaldaSnow?: boolean;
+}
+
+interface SnowFlake {
+  x: number;
+  y: number;
+  r: number;
+  speed: number;
+  drift: number;
+  phase: number;
+  alpha: number;
 }
 
 interface BgStar {
@@ -107,7 +118,9 @@ export default function AtmosphereCanvas({
   hasLiftedOff,
   constellation,
   readyBloomTrigger,
+  yaldaSnow = false,
 }: AtmosphereCanvasProps) {
+  const lite = useLiteMode();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rafRef = useRef<number | null>(null);
 
@@ -117,6 +130,8 @@ export default function AtmosphereCanvas({
   const liftedAtRef = useRef(-1e9);
   const fuelRef = useRef(fuelPercentage);
   const lastBloomRef = useRef(readyBloomTrigger);
+  const yaldaSnowRef = useRef(yaldaSnow);
+  const liteRef = useRef(lite);
 
   useEffect(() => {
     constellationRef.current = constellation;
@@ -130,6 +145,12 @@ export default function AtmosphereCanvas({
   useEffect(() => {
     fuelRef.current = fuelPercentage;
   }, [fuelPercentage]);
+  useEffect(() => {
+    yaldaSnowRef.current = yaldaSnow;
+  }, [yaldaSnow]);
+  useEffect(() => {
+    liteRef.current = lite;
+  }, [lite]);
 
   const qualityRef = useRef<RenderQuality>("high");
   const dprCapRef = useRef(2);
@@ -139,6 +160,7 @@ export default function AtmosphereCanvas({
   const meteorsRef = useRef<Meteor[]>([]);
   const ringsRef = useRef<Ring[]>([]);
   const streaksRef = useRef<Streak[]>([]);
+  const snowFlakesRef = useRef<SnowFlake[]>([]);
   const orbSpriteRef = useRef<HTMLCanvasElement | null>(null);
   const starSpriteRef = useRef<HTMLCanvasElement | null>(null);
   const nebulaRef = useRef<HTMLCanvasElement | null>(null);
@@ -294,6 +316,26 @@ export default function AtmosphereCanvas({
     };
     buildStars();
 
+    // ── Gentle Yalda winter snow (max 40 desktop / 15 mobile; disabled in lite & reduced-motion) ──
+    const buildSnow = () => {
+      const mobile = isMobileDevice() || qualityRef.current === "low";
+      const count = mobile ? 15 : 40;
+      const flakes: SnowFlake[] = [];
+      for (let i = 0; i < count; i++) {
+        flakes.push({
+          x: Math.random(),
+          y: Math.random(),
+          r: 0.9 + Math.random() * 1.4,
+          speed: 0.0004 + Math.random() * 0.00055,
+          drift: 0.4 + Math.random() * 0.65,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.22 + Math.random() * 0.28,
+        });
+      }
+      snowFlakesRef.current = flakes;
+    };
+    buildSnow();
+
     let visible = !document.hidden;
     let w = window.innerWidth;
     let h = window.innerHeight;
@@ -396,6 +438,26 @@ export default function AtmosphereCanvas({
             qualityRef.current = "low";
             dprCapRef.current = 1.3;
             buildStars();
+
+    // ── Gentle Yalda winter snow (max 40 desktop / 15 mobile; disabled in lite & reduced-motion) ──
+    const buildSnow = () => {
+      const mobile = isMobileDevice() || qualityRef.current === "low";
+      const count = mobile ? 15 : 40;
+      const flakes: SnowFlake[] = [];
+      for (let i = 0; i < count; i++) {
+        flakes.push({
+          x: Math.random(),
+          y: Math.random(),
+          r: 0.9 + Math.random() * 1.4,
+          speed: 0.0004 + Math.random() * 0.00055,
+          drift: 0.4 + Math.random() * 0.65,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.22 + Math.random() * 0.28,
+        });
+      }
+      snowFlakesRef.current = flakes;
+    };
+    buildSnow();
             resize();
           }
         }
@@ -728,7 +790,26 @@ export default function AtmosphereCanvas({
         sparksRef.current.splice(0, sparksRef.current.length - sparkCap);
       }
 
-      // 9. Ignition flash
+      // 9. Gentle Yalda winter snow (opt-in via admin toggle; omitted in lite & reduced-motion)
+      if (yaldaSnowRef.current && !liteRef.current && !reducedMotionRef.current && !lifted) {
+        ctx.globalCompositeOperation = "source-over";
+        for (const flake of snowFlakesRef.current) {
+          flake.y += flake.speed * (dt / 16.67);
+          if (flake.y > 1.02) {
+            flake.y = -0.02;
+            flake.x = Math.random();
+          }
+          const fx = (flake.x * w + Math.sin(time * flake.drift + flake.phase) * 14 + w) % w;
+          const fy = flake.y * h;
+          ctx.fillStyle = `rgba(241, 245, 249, ${flake.alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(fx, fy, flake.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalCompositeOperation = "lighter";
+      }
+
+      // 10. Ignition flash
       if (flashRef.current > 0.01) {
         ctx.fillStyle = `rgba(255, 241, 190, ${flashRef.current.toFixed(3)})`;
         ctx.fillRect(0, 0, w, h);

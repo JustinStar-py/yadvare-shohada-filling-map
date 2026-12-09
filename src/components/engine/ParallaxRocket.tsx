@@ -24,6 +24,8 @@ interface ParallaxRocketProps {
   enableIdleHover?: boolean;
   enableExhaustParticles?: boolean;
   enableCameraShake?: boolean;
+  seasonalTheme?: "yalda" | null;
+  yaldaTintFuel?: boolean;
   onFlightComplete?: () => void;
   onReady?: () => void;
 }
@@ -40,6 +42,8 @@ export default function ParallaxRocket({
   enableIdleHover = true,
   enableExhaustParticles = true,
   enableCameraShake = true,
+  seasonalTheme = null,
+  yaldaTintFuel = false,
   onFlightComplete,
   onReady,
 }: ParallaxRocketProps) {
@@ -64,7 +68,11 @@ export default function ParallaxRocket({
       <div className="w-full h-full relative flex items-center justify-center pointer-events-none select-none" aria-hidden="true">
         <div className="relative w-16 sm:w-20 h-64 sm:h-80 rounded-full border border-amber-500/40 bg-slate-950/60 overflow-hidden shadow-[0_0_40px_rgba(245,158,11,0.25)]">
           <div
-            className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-amber-700 via-amber-400 to-amber-200 transition-[height] duration-700 ease-out"
+            className={`absolute inset-x-0 bottom-0 transition-[height] duration-700 ease-out ${
+              seasonalTheme === "yalda" && yaldaTintFuel
+                ? "bg-gradient-to-t from-red-900 via-red-600 to-amber-300"
+                : "bg-gradient-to-t from-amber-700 via-amber-400 to-amber-200"
+            }`}
             style={{ height: `${percentage}%` }}
           />
           <div className="absolute inset-0 rounded-full border border-white/10" />
@@ -95,6 +103,8 @@ export default function ParallaxRocket({
             enableIdleHover={enableIdleHover}
             enableExhaustParticles={enableExhaustParticles}
             enableCameraShake={enableCameraShake}
+            seasonalTheme={seasonalTheme}
+            yaldaTintFuel={yaldaTintFuel}
             onFlightComplete={onFlightComplete}
             onReady={handleSceneReady}
           />

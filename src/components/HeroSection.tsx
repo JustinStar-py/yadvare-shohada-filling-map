@@ -188,6 +188,8 @@ export default function HeroSection({
           enableIdleHover={enableIdleHover}
           enableExhaustParticles={enableExhaustParticles}
           enableCameraShake={enableCameraShake}
+          seasonalTheme={yaldaEnabled ? "yalda" : null}
+          yaldaTintFuel={campaignState.settings.yaldaTintFuel ?? false}
           onFlightComplete={onFlightComplete}
         />
       </div>

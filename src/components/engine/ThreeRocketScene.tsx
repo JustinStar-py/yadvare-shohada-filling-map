@@ -25,6 +25,8 @@ interface ThreeRocketSceneProps {
   enableIdleHover?: boolean;
   enableExhaustParticles?: boolean;
   enableCameraShake?: boolean;
+  seasonalTheme?: "yalda" | null;
+  yaldaTintFuel?: boolean;
   onFlightComplete?: () => void;
   onReady?: () => void;
 }
@@ -281,6 +283,8 @@ export default function ThreeRocketScene({
   enableIdleHover = true,
   enableExhaustParticles = true,
   enableCameraShake = true,
+  seasonalTheme = null,
+  yaldaTintFuel = false,
   onFlightComplete,
   onReady,
 }: ThreeRocketSceneProps) {
@@ -294,11 +298,15 @@ export default function ThreeRocketScene({
   const enableIdleHoverRef = useRef(enableIdleHover);
   const enableExhaustParticlesRef = useRef(enableExhaustParticles);
   const enableCameraShakeRef = useRef(enableCameraShake);
+  const seasonalThemeRef = useRef<"yalda" | null>(seasonalTheme);
+  const yaldaTintFuelRef = useRef(yaldaTintFuel);
 
   useEffect(() => { enable360RotationRef.current = enable360Rotation; }, [enable360Rotation]);
   useEffect(() => { enableIdleHoverRef.current = enableIdleHover; }, [enableIdleHover]);
   useEffect(() => { enableExhaustParticlesRef.current = enableExhaustParticles; }, [enableExhaustParticles]);
   useEffect(() => { enableCameraShakeRef.current = enableCameraShake; }, [enableCameraShake]);
+  useEffect(() => { seasonalThemeRef.current = seasonalTheme; }, [seasonalTheme]);
+  useEffect(() => { yaldaTintFuelRef.current = yaldaTintFuel; }, [yaldaTintFuel]);
 
   useEffect(() => {
     if (missileModel !== modelRef.current) {
@@ -386,6 +394,16 @@ export default function ThreeRocketScene({
     const dirLightCool = new THREE.DirectionalLight(0x60a5fa, 0.85);
     dirLightCool.position.set(-3.5, 2, -2.5);
     scene.add(dirLightCool);
+
+    // Warm candlelight fill emanating from the Yalda sofreh below the rocket base
+    const yaldaWarmLight = new THREE.PointLight(0xf59e0b, 0, 6, 2);
+    yaldaWarmLight.position.set(0, -1.2, 1.5);
+    scene.add(yaldaWarmLight);
+
+    const yaldaFuelTargetColor = new THREE.Color("#dc2626");
+    const yaldaFuelTargetEmissive = new THREE.Color("#991b1b");
+    const baseFuelTargetColor = new THREE.Color(GOLD_COLOR);
+    const baseFuelTargetEmissive = new THREE.Color(GOLD_COLOR);
 
     const hullMaterial = new THREE.MeshStandardMaterial({ color: TITANIUM_COLOR, metalness: 0.58, roughness: 0.32 });
     const carbonMaterial = new THREE.MeshStandardMaterial({ color: new THREE.Color("#1a1f26"), metalness: 0.42, roughness: 0.55 });
@@ -1849,6 +1867,8 @@ export default function ThreeRocketScene({
       fuelMaterial.color.set(cfg.fuelColor);
       fuelMaterial.emissive.set(cfg.fuelEmissive);
       fuelCoreLight.color.set(cfg.fuelColor);
+      baseFuelTargetColor.set(cfg.fuelColor);
+      baseFuelTargetEmissive.set(cfg.fuelEmissive);
       const meniscusColor = new THREE.Color(cfg.fuelColor).lerp(new THREE.Color("#ffffff"), 0.55);
       meniscusMaterial.color.copy(meniscusColor);
       flameMat.uniforms.uColorFlame.value.set(cfg.fuelColor);
@@ -1951,6 +1971,23 @@ export default function ThreeRocketScene({
       const ptrAlpha = 1 - Math.exp(-dt / POINTER_SMOOTH_TAU);
       pointer.currentX += (pointer.targetX - pointer.currentX) * ptrAlpha;
       pointer.currentY += (pointer.targetY - pointer.currentY) * ptrAlpha;
+
+      // Yalda warm candle glow + optional pomegranate fuel tint (zero per-frame allocations)
+      const isYaldaActive = seasonalThemeRef.current === "yalda";
+      const targetCandleIntensity =
+        isYaldaActive && !isFlightActive
+          ? 1.4 + (prefersReducedMotion ? 0 : Math.sin(elapsed * 7.3) * 0.12)
+          : 0;
+      yaldaWarmLight.intensity += (targetCandleIntensity - yaldaWarmLight.intensity) * Math.min(1, dt * 5.0);
+
+      const usePomegranateFuel =
+        isYaldaActive && yaldaTintFuelRef.current && modelRef.current !== "reyhaneh";
+      const fuelColorAlpha = Math.min(1, dt * 4.0);
+      const targetColor = usePomegranateFuel ? yaldaFuelTargetColor : baseFuelTargetColor;
+      const targetEmissive = usePomegranateFuel ? yaldaFuelTargetEmissive : baseFuelTargetEmissive;
+      fuelMaterial.color.lerp(targetColor, fuelColorAlpha);
+      fuelMaterial.emissive.lerp(targetEmissive, fuelColorAlpha);
+      fuelCoreLight.color.lerp(targetColor, fuelColorAlpha);
 
       if (pulseRef.current > 0) pulseRef.current = Math.max(0, pulseRef.current - dt * 2.2);
       const currentPulse = pulseRef.current;
