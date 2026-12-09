@@ -21,6 +21,17 @@
   --gold-600: #d97706;
   --gold-700: #b45309;
 
+  /* Reactive theme accent tokens (overridden under [data-yalda="on"]) */
+  --accent: #f59e0b;
+  --accent-light: #fef08a;
+  --accent-dark: #d97706;
+  --accent-soft: rgba(245, 158, 11, 0.2);
+  --accent-glow: rgba(245, 158, 11, 0.48);
+  --surface-tint: transparent;
+  --progress-gradient: linear-gradient(to left, #d97706, #f59e0b 35%, #fbbf24 70%, #fef08a);
+  --progress-glow: rgba(245, 158, 11, 0.55);
+  --progress-glow-ready: rgba(245, 158, 11, 0.9);
+
   /* iOS-like motion curves */
   --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-ios-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -771,6 +782,139 @@ body {
   --yalda-pomegranate: #dc2626;
   --yalda-amber: #f59e0b;
   --yalda-gold: #fbbf24;
+}
+
+/* Global Yalda UI accent overrides (zero specificity container via :where) */
+:where([data-yalda="on"]) {
+  --accent: #dc2626;
+  --accent-light: #f87171;
+  --accent-dark: #991b1b;
+  --accent-soft: rgba(220, 38, 38, 0.18);
+  --accent-glow: rgba(251, 191, 36, 0.52);
+  --surface-tint: rgba(42, 14, 20, 0.35);
+  --progress-gradient: linear-gradient(to left, #7f1d1d, #dc2626 42%, #ef4444 78%, #fbbf24);
+  --progress-glow: rgba(220, 38, 38, 0.6);
+  --progress-glow-ready: rgba(251, 191, 36, 0.92);
+}
+
+/* Salawat primary CTA & halo (themed reactively without layout change) */
+.salawat-halo {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(251, 191, 36, 0.3) 0%,
+    rgba(245, 158, 11, 0.1) 45%,
+    transparent 70%
+  );
+}
+
+:where([data-yalda="on"]) .salawat-halo {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(220, 38, 38, 0.38) 0%,
+    rgba(251, 191, 36, 0.18) 48%,
+    transparent 74%
+  );
+}
+
+.salawat-btn {
+  background: linear-gradient(180deg, #fef08a 0%, #f59e0b 52%, #d97706 100%);
+  color: #020617;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow:
+    inset 0 2px 1.5px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -2px 4px 0 rgba(180, 83, 9, 0.45),
+    0 10px 32px -4px rgba(245, 158, 11, 0.55),
+    0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.salawat-btn-cooldown {
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.9) 0%, rgba(217, 119, 6, 0.9) 50%, rgba(180, 83, 9, 0.9) 100%);
+  color: #020617;
+  border: 1px solid rgba(251, 191, 36, 0.7);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.4),
+    0 8px 24px rgba(245, 158, 11, 0.3);
+}
+
+:where([data-yalda="on"]) .salawat-btn {
+  background: linear-gradient(180deg, #ef4444 0%, #dc2626 50%, #991b1b 100%);
+  color: #fef3c7;
+  border-color: rgba(251, 191, 36, 0.72);
+  outline: 1px dashed rgba(251, 191, 36, 0.55);
+  outline-offset: 4px;
+  box-shadow:
+    inset 0 2px 1.5px 0 rgba(254, 243, 199, 0.42),
+    inset 0 -2px 4px 0 rgba(69, 10, 20, 0.65),
+    0 10px 32px -4px rgba(220, 38, 38, 0.58),
+    0 0 22px rgba(251, 191, 36, 0.3),
+    0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+:where([data-yalda="on"]) .salawat-btn-cooldown {
+  background: linear-gradient(180deg, rgba(185, 28, 28, 0.92) 0%, rgba(127, 29, 29, 0.92) 100%);
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.55);
+  box-shadow:
+    inset 0 1.5px 1px rgba(254, 243, 199, 0.25),
+    0 8px 24px rgba(127, 29, 29, 0.45);
+}
+
+:where([data-yalda="on"]) .salawat-btn-label {
+  color: #fef3c7;
+  text-shadow: 0 1px 4px rgba(42, 14, 20, 0.85);
+}
+
+/* Header & hero glass pills adopt warm plum + gold trim */
+:where([data-yalda="on"]) .liquid-glass-pill {
+  background: linear-gradient(180deg, rgba(69, 10, 20, 0.72) 0%, rgba(42, 14, 20, 0.86) 100%);
+  border-color: rgba(251, 191, 36, 0.3);
+}
+
+:where([data-yalda="on"]) .liquid-glass-pill-gold {
+  background: linear-gradient(180deg, rgba(127, 29, 29, 0.55) 0%, rgba(42, 14, 20, 0.88) 100%);
+  border-color: rgba(251, 191, 36, 0.52);
+  box-shadow:
+    inset 0 1px 1px 0 rgba(254, 243, 199, 0.32),
+    0 0 18px rgba(220, 38, 38, 0.28),
+    0 8px 24px -6px rgba(0, 0, 0, 0.55);
+}
+
+:where([data-yalda="on"]) .liquid-glass-gold {
+  background: linear-gradient(
+    140deg,
+    rgba(127, 29, 29, 0.34) 0%,
+    rgba(69, 10, 20, 0.52) 52%,
+    rgba(26, 8, 12, 0.82) 100%
+  );
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+/* Subtle gilded termeh ribbon on top of modals when Yalda theme is active */
+.yalda-modal-ribbon {
+  display: none;
+}
+
+:where([data-yalda="on"]) .yalda-modal-ribbon {
+  display: block;
+  position: absolute;
+  inset-inline: 1.5rem;
+  top: 0;
+  height: 3px;
+  border-radius: 0 0 9999px 9999px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(220, 38, 38, 0.85) 20%,
+    rgba(251, 191, 36, 0.95) 50%,
+    rgba(220, 38, 38, 0.85) 80%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+:where([data-yalda="on"]) ::selection {
+  background-color: var(--accent);
+  color: #fef3c7;
 }
 
 @keyframes yaldaGlowPulse {

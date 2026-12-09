@@ -274,15 +274,11 @@ export default function SalawatButton({
       )}
 
       <div className="relative">
-        {/* Soft, calm golden halo behind the button */}
+        {/* Soft, calm golden/pomegranate halo behind the button */}
         <div
-          className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[108%] h-20 rounded-full blur-2xl pointer-events-none z-0 transition-opacity duration-700 ${
+          className={`salawat-halo absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[108%] h-20 rounded-full blur-2xl pointer-events-none z-0 transition-opacity duration-700 ${
             disabled ? "opacity-15" : "opacity-45"
           }`}
-          style={{
-            background:
-              "radial-gradient(ellipse at center, rgba(251,191,36,0.3) 0%, rgba(245,158,11,0.1) 45%, transparent 70%)",
-          }}
         />
 
         {/* +۱ rising orbs */}
@@ -320,8 +316,8 @@ export default function SalawatButton({
               : disabled
               ? "bg-gradient-to-b from-slate-800 to-slate-900 text-slate-400 border border-slate-700/60 shadow-none cursor-not-allowed"
               : isCoolingDown
-              ? "bg-gradient-to-b from-amber-500/90 via-amber-600/90 to-amber-700/90 text-slate-950 border border-amber-400/70 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.4),0_8px_24px_rgba(245,158,11,0.3)]"
-              : "bg-gradient-to-b from-[#fef08a] via-[#f59e0b] to-[#d97706] text-slate-950 border border-white/60 shadow-[inset_0_2px_1.5px_0_rgba(255,255,255,0.75),inset_0_-2px_4px_0_rgba(180,83,9,0.45),0_10px_32px_-4px_rgba(245,158,11,0.55),0_4px_12px_rgba(0,0,0,0.35)]"
+              ? "salawat-btn-cooldown"
+              : "salawat-btn"
           }`}
           style={{
             transitionProperty: "transform, filter, background-color, border-color, box-shadow",
@@ -368,7 +364,7 @@ export default function SalawatButton({
             ) : (
               <span
                 className={`text-sm sm:text-base font-black tracking-wide drop-shadow-[0_1px_2px_rgba(255,255,255,0.35)] ${
-                  disabled ? "text-slate-400" : "text-slate-950"
+                  disabled ? "text-slate-400" : "salawat-btn-label text-slate-950"
                 }`}
               >
            اللّهُمَّ صَلِّ عَلی مُحَمَّدٍ وَ آلِ مُحَمَّدٍ وَ عَجِّل فَرَجَهُم

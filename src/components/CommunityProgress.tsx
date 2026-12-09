@@ -50,10 +50,10 @@ export default function CommunityProgress({
           className="absolute top-1/2 -translate-y-1/2 right-0 h-3.5 sm:h-4.5 rounded-full"
           style={{
             width: `${percentage}%`,
-            background: "linear-gradient(to left, #d97706, #f59e0b 35%, #fbbf24 70%, #fef08a)",
+            background: "var(--progress-gradient)",
             boxShadow: isReady
-              ? "0 0 24px rgba(245,158,11,0.9), inset 0 1.5px 2px rgba(255,255,255,0.75)"
-              : "0 0 14px rgba(245,158,11,0.55), inset 0 1.5px 2px rgba(255,255,255,0.55)",
+              ? "0 0 24px var(--progress-glow-ready), inset 0 1.5px 2px rgba(255,255,255,0.75)"
+              : "0 0 14px var(--progress-glow), inset 0 1.5px 2px rgba(255,255,255,0.55)",
             transition: "width 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
           }}
         />

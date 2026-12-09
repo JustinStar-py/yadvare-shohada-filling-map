@@ -85,11 +85,12 @@ export default function ShareCardModal({
       aria-label="اشتراک‌گذاری سهم امروز پویش"
     >
       <div
-        className={`liquid-glass rounded-[32px] p-6 sm:p-7 max-w-sm w-full relative flex flex-col items-center gap-5 border border-white/[0.14] shadow-[0_24px_70px_rgba(0,0,0,0.85),0_0_35px_rgba(245,158,11,0.15)] emil-modal-content ${
+        className={`liquid-glass rounded-[32px] p-6 sm:p-7 max-w-sm w-full relative overflow-hidden flex flex-col items-center gap-5 border border-white/[0.14] shadow-[0_24px_70px_rgba(0,0,0,0.85),0_0_35px_rgba(245,158,11,0.15)] emil-modal-content ${
           visible ? "opacity-100 scale-100" : "emil-modal-content-hidden"
         }`}
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="yalda-modal-ribbon" aria-hidden="true" />
         <button
           onClick={onClose}
           className="absolute top-4 left-4 w-8 h-8 rounded-full liquid-glass-pill text-slate-300 hover:text-white flex items-center justify-center cursor-pointer ios-press"

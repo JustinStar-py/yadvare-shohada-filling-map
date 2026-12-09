@@ -174,6 +174,7 @@ export default function MemorialDialogModal({
         }`}
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="yalda-modal-ribbon" aria-hidden="true" />
         {/* Decorative corner Islamic floral accents */}
         <div className="absolute top-0 right-0 w-32 h-32 bg-radial from-amber-500/15 via-transparent to-transparent pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-32 h-32 bg-radial from-teal-500/10 via-transparent to-transparent pointer-events-none" />

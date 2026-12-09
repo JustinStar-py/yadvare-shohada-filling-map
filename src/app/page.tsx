@@ -160,6 +160,17 @@ export default function HomePage() {
     soundEngine.setupAutoPlayListeners();
   }, [loadState]);
 
+  useEffect(() => {
+    if (yaldaEnabled) {
+      document.documentElement.dataset.yalda = "on";
+    } else {
+      delete document.documentElement.dataset.yalda;
+    }
+    return () => {
+      delete document.documentElement.dataset.yalda;
+    };
+  }, [yaldaEnabled]);
+
   // Mirror of `state` for use inside event handlers (always current)
   useEffect(() => {
     stateRef.current = state;
@@ -918,7 +929,7 @@ export default function HomePage() {
   return (
     <div
       data-yalda={yaldaEnabled ? "on" : undefined}
-      className="min-h-screen bg-[#090d16] text-slate-100 relative overflow-x-hidden flex flex-col justify-between selection:bg-amber-500 selection:text-slate-950"
+      className="min-h-screen bg-[#090d16] text-slate-100 relative overflow-x-hidden flex flex-col justify-between selection:bg-[var(--accent)] selection:text-slate-950"
     >
       {/* Background Starfield & Particle Atmosphere */}
       <AtmosphereCanvas
