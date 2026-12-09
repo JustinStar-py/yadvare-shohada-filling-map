@@ -161,7 +161,14 @@ export default function HeroSection({
       </div>
 
       {/* ── Bottom-Anchored Yalda Scene (behind 3D rocket canvas, above AtmosphereCanvas) ── */}
-      {yaldaEnabled && <YaldaScene isCinematicActive={isCinematicActive} />}
+      <div
+        className={`absolute inset-0 pointer-events-none transition-opacity duration-700 ${
+          yaldaMounted && yaldaEnabled ? "opacity-100" : "opacity-0"
+        }`}
+        aria-hidden="true"
+      >
+        {yaldaMounted && yaldaEnabled && <YaldaScene isCinematicActive={isCinematicActive} />}
+      </div>
 
       {/* ── Full-Viewport 3D Rocket Stage Canvas ── */}
       <div className="absolute inset-0 w-full h-full pointer-events-none z-[1]">

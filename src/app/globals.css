@@ -985,3 +985,51 @@ body {
 .yalda-candle-halo {
   animation: yaldaCandleHalo 3.1s ease-in-out infinite;
 }
+
+/* Pause Yalda CSS motion when cinematic launch hides the sofreh or tab/viewport is hidden */
+[data-yalda-paused="true"] .yalda-glow-pulse,
+[data-yalda-paused="true"] .yalda-pomegranate-sway,
+[data-yalda-paused="true"] .yalda-candle-flicker,
+[data-yalda-paused="true"] .yalda-candle-halo {
+  animation-play-state: paused;
+}
+
+/* Responsive sofreh positioning honoring mobile safe-area-inset-bottom & short viewports */
+.yalda-sofreh-base {
+  height: calc(138px + env(safe-area-inset-bottom, 0px));
+}
+
+.yalda-sofreh-stage {
+  bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+}
+
+.yalda-sofreh-svg {
+  height: 27vh;
+  min-height: 168px;
+  max-height: 320px;
+}
+
+@media (min-width: 640px) {
+  .yalda-sofreh-base {
+    height: calc(132px + env(safe-area-inset-bottom, 0px));
+  }
+  .yalda-sofreh-stage {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (min-width: 768px) {
+  .yalda-sofreh-base {
+    height: calc(98px + env(safe-area-inset-bottom, 0px));
+  }
+  .yalda-sofreh-stage {
+    bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-height: 640px) {
+  .yalda-sofreh-svg {
+    height: 20vh;
+    min-height: 120px;
+  }
+}
