@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { useLiteMode } from "@/lib/client/quality";
+import { isMobileDevice, useLiteMode } from "@/lib/client/quality";
 
 interface FlyingSeed {
   id: number;
@@ -36,11 +36,17 @@ export default function PomegranateSeedBurst({ active }: PomegranateSeedBurstPro
       const startX = typeof detail?.x === "number" ? detail.x : window.innerWidth / 2;
       const startY = typeof detail?.y === "number" ? detail.y : window.innerHeight * 0.82;
 
-      // Target: left-wing pomegranate on the sofreh (approx. 19% from left within max-w-5xl)
-      const stageWidth = Math.min(window.innerWidth, 1024);
-      const stageLeft = (window.innerWidth - stageWidth) / 2;
-      const targetX = stageLeft + stageWidth * 0.2 + (Math.random() - 0.5) * 26;
-      const targetY = window.innerHeight - 135 + (Math.random() - 0.5) * 18;
+      // Target: left-wing pomegranate inside the rendered 8:3 sofreh SVG box
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const mobile = isMobileDevice();
+      const maxH = vh <= 640 ? vh * 0.2 : Math.min(320, vh * 0.27);
+      const renderedWidth = Math.min(vw, 1024, maxH * (8 / 3));
+      const renderedHeight = renderedWidth * (3 / 8);
+      const stageLeft = (vw - renderedWidth) / 2;
+      const stageBottom = vw >= 768 ? 36 : vw >= 640 ? 76 : 82;
+      const targetX = stageLeft + renderedWidth * 0.19 + (Math.random() - 0.5) * 20;
+      const targetY = vh - stageBottom - renderedHeight * 0.3 + (Math.random() - 0.5) * 14;
 
       const id = ++nextIdRef.current;
       const seed: FlyingSeed = {
@@ -51,7 +57,8 @@ export default function PomegranateSeedBurst({ active }: PomegranateSeedBurstPro
         dy: targetY - startY,
       };
 
-      setSeeds((prev) => [...prev.slice(-7), seed]);
+      const maxSeeds = mobile ? 4 : 8;
+      setSeeds((prev) => [...prev.slice(-(maxSeeds - 1)), seed]);
       setTimeout(() => {
         setSeeds((prev) => prev.filter((s) => s.id !== id));
       }, 640);

@@ -1010,6 +1010,12 @@ body {
   max-height: 320px;
 }
 
+/* Exact 8:3 aspect-ratio overlay matching the rendered xMidYMax meet SVG box on every viewport */
+.yalda-sofreh-hitlayer {
+  aspect-ratio: 8 / 3;
+  width: min(100%, 64rem, calc(27vh * 8 / 3), calc(320px * 8 / 3));
+}
+
 @media (min-width: 640px) {
   .yalda-sofreh-base {
     height: calc(132px + env(safe-area-inset-bottom, 0px));
@@ -1033,6 +1039,9 @@ body {
     height: 20vh;
     min-height: 120px;
   }
+  .yalda-sofreh-hitlayer {
+    width: min(100%, 64rem, calc(20vh * 8 / 3));
+  }
 }
 
 /* Native <dialog> modal scroll containment & backdrop (Modern Web Guidance) */
@@ -1043,9 +1052,16 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: rgba(2, 4, 10, 0.8);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(2, 4, 10, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+@media (min-width: 768px) {
+  dialog::backdrop {
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
 }
 
 /* Flying pomegranate aril animation on Yalda night salawat (GPU transform + opacity) */

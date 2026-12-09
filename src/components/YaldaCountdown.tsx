@@ -111,7 +111,7 @@ export default function YaldaCountdown({
     return (
       <span
         dir="rtl"
-        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#2a0e14]/80 border border-amber-400/25 text-amber-200/90 ${className}`}
+        className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-[#2a0e14]/80 border border-amber-400/25 text-amber-200/90 max-w-[calc(100vw-2rem)] text-center ${className}`}
       >
         <PomegranateIcon className="w-3.5 h-3.5 shrink-0" />
         <span>{YALDA_COPY.afterMessage}</span>
@@ -124,10 +124,10 @@ export default function YaldaCountdown({
     return (
       <div
         dir="rtl"
-        className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-1 rounded-full bg-[#2a0e14]/88 border border-amber-400/45 shadow-[0_6px_20px_rgba(127,29,29,0.45)] ${className}`}
+        className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1 rounded-full bg-[#2a0e14]/88 border border-amber-400/45 shadow-[0_6px_20px_rgba(127,29,29,0.45)] max-w-[calc(100vw-2rem)] text-center ${className}`}
       >
         <PomegranateIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-        <span className="text-[11px] sm:text-xs font-black text-amber-200 tracking-wide">
+        <span className="text-[10.5px] sm:text-xs font-black text-amber-200 tracking-wide leading-snug">
           {nightMessage}
         </span>
       </div>
@@ -145,7 +145,7 @@ export default function YaldaCountdown({
   return (
     <span
       dir="rtl"
-      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#2a0e14]/80 border border-amber-400/25 text-amber-200/90 shadow-[0_4px_14px_rgba(42,14,20,0.55)] tabular-nums ${className}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-[#2a0e14]/80 border border-amber-400/25 text-amber-200/90 shadow-[0_4px_14px_rgba(42,14,20,0.55)] tabular-nums max-w-[calc(100vw-2rem)] ${className}`}
     >
       <PomegranateIcon className="w-3.5 h-3.5 shrink-0" />
       <span>{label}</span>

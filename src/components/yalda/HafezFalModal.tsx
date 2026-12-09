@@ -109,7 +109,7 @@ export default function HafezFalModal({
       {...({ closedby: "any" } as Record<string, string>)}
       className="yalda-fal-dialog m-auto w-[calc(100vw-2rem)] max-w-md rounded-[32px] p-0 bg-transparent text-slate-100 border-0 overflow-visible"
     >
-      <div className="liquid-glass rounded-[32px] p-6 sm:p-7 relative overflow-hidden flex flex-col items-center gap-5 border border-amber-400/35 shadow-[0_24px_70px_rgba(0,0,0,0.85),0_0_40px_rgba(127,29,29,0.45)] emil-modal-content">
+      <div className="liquid-glass rounded-[28px] sm:rounded-[32px] p-5 sm:p-7 max-h-[calc(100dvh-2rem)] overflow-y-auto relative flex flex-col items-center gap-4 sm:gap-5 border border-amber-400/35 shadow-[0_24px_70px_rgba(0,0,0,0.85),0_0_40px_rgba(127,29,29,0.45)] emil-modal-content">
         <div className="yalda-modal-ribbon" aria-hidden="true" />
 
         {/* Close button (native form method="dialog" cleanly closes & returns focus to invoker) */}
@@ -169,7 +169,7 @@ export default function HafezFalModal({
             <button
               type="button"
               onClick={handleShare}
-              className="flex-1 min-h-[46px] py-2.5 px-4 rounded-2xl salawat-btn text-xs font-black flex items-center justify-center gap-2 cursor-pointer ios-press"
+              className="flex-1 min-h-[46px] py-2.5 px-4 rounded-2xl salawat-btn text-xs font-black flex items-center justify-center gap-2 cursor-pointer ios-press touch-manipulation"
             >
               <Share2 className="w-4 h-4" />
               <span>اشتراک فال</span>

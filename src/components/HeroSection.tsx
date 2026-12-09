@@ -130,7 +130,7 @@ export default function HeroSection({
 
         {/* ── Yalda Countdown & Theme Toggle Pill ── */}
         {(yaldaEnabled || showYaldaToggle) && (
-          <div className="flex flex-wrap items-center justify-center gap-1.5 pointer-events-auto">
+          <div className="flex flex-wrap items-center justify-center gap-1.5 px-2 max-w-full pointer-events-auto">
             {yaldaEnabled && (
               <YaldaCountdown
                 greeting={yaldaGreeting}
@@ -184,18 +184,18 @@ export default function HeroSection({
         {yaldaMounted && yaldaEnabled && <YaldaScene isCinematicActive={isCinematicActive} />}
       </div>
 
-      {/* ── Interactive Transparent Hit Target over Divan-e Hafez (accessible button, not interactive SVG) ── */}
+      {/* ── Interactive Transparent Hit Target over Divan-e Hafez (exact 8:3 alignment + 44px touch target) ── */}
       {yaldaMounted && yaldaEnabled && !isCinematicActive && (
         <div className="yalda-sofreh-stage absolute inset-x-0 flex justify-center items-end pointer-events-none z-[2]">
-          <div className="yalda-sofreh-svg relative w-full max-w-5xl pointer-events-none">
+          <div className="yalda-sofreh-hitlayer relative pointer-events-none">
             <button
               type="button"
               onClick={() => setFalOpen(true)}
               aria-label="گرفتن فال حافظ"
               title="گرفتن فال حافظ شب یلدا"
-              className="group pointer-events-auto absolute bottom-[14%] left-[74%] sm:left-[75%] w-20 sm:w-24 h-14 sm:h-16 rounded-2xl cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 transition-transform duration-200 hover:scale-105"
+              className="group pointer-events-auto touch-manipulation absolute bottom-[14%] left-[74%] w-[14%] min-w-[52px] h-[30%] min-h-[44px] rounded-2xl cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 transition-transform duration-200 active:scale-95 hover:scale-105"
             >
-              <span className="opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200 absolute -top-6 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-full bg-[#2a0e14]/92 border border-amber-400/50 text-[10px] font-bold text-amber-200 shadow-lg pointer-events-none">
+              <span className="opacity-85 sm:opacity-0 sm:group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200 absolute -top-5 sm:-top-6 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-full bg-[#2a0e14]/92 border border-amber-400/50 text-[9px] sm:text-[10px] font-bold text-amber-200 shadow-lg pointer-events-none">
                 فال حافظ ✦
               </span>
             </button>
