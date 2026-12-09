@@ -9,6 +9,8 @@ import {
   getYaldaStorageKey,
   resolveYaldaEnabled,
   resolveYaldaGreeting,
+  pickDailyHafezIndex,
+  formatHafezShareText,
   YALDA_COPY,
 } from "./yalda.ts";
 
@@ -129,5 +131,19 @@ describe("YALDA_COPY & resolveYaldaGreeting", () => {
 
   it("uses trimmed admin override when provided", () => {
     assert.equal(resolveYaldaGreeting("  یلدای شهدا مبارک  "), "یلدای شهدا مبارک");
+  });
+});
+
+describe("pickDailyHafezIndex & formatHafezShareText", () => {
+  it("is deterministic for the same date and device", () => {
+    const a = pickDailyHafezIndex("2026-12-21", "v-abc-123", 36);
+    const b = pickDailyHafezIndex("2026-12-21", "v-abc-123", 36);
+    assert.equal(a, b);
+    assert.ok(a >= 0 && a < 36);
+  });
+
+  it("formats share text with yar76.ir attribution", () => {
+    const text = formatHafezShareText(["مصرع اول", "مصرع دوم"]);
+    assert.equal(text, "فال یلدای من در یادواره شهدا: «مصرع اول / مصرع دوم» — yar76.ir");
   });
 });

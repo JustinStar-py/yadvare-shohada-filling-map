@@ -586,7 +586,8 @@ body {
   .yalda-glow-pulse,
   .yalda-pomegranate-sway,
   .yalda-candle-flicker,
-  .yalda-candle-halo {
+  .yalda-candle-halo,
+  .yalda-seed-fly {
     animation: none !important;
   }
 
@@ -1032,4 +1033,53 @@ body {
     height: 20vh;
     min-height: 120px;
   }
+}
+
+/* Native <dialog> modal scroll containment & backdrop (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(2, 4, 10, 0.8);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* Flying pomegranate aril animation on Yalda night salawat (GPU transform + opacity) */
+@keyframes yaldaSeedFly {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.55);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(
+        calc(-50% + var(--seed-dx) * 0.25),
+        calc(-50% + var(--seed-dy) * 0.25 - 38px)
+      )
+      scale(1.1);
+  }
+  85% {
+    opacity: 0.95;
+    transform: translate(
+        calc(-50% + var(--seed-dx) * 0.92),
+        calc(-50% + var(--seed-dy) * 0.92 - 8px)
+      )
+      scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(
+        calc(-50% + var(--seed-dx)),
+        calc(-50% + var(--seed-dy))
+      )
+      scale(0.6);
+  }
+}
+
+.yalda-seed-fly {
+  animation: yaldaSeedFly 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

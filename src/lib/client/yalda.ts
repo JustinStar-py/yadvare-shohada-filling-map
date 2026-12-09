@@ -41,6 +41,27 @@ export function resolveYaldaGreeting(adminGreeting?: string | null): string {
   return trimmed && trimmed.length > 0 ? trimmed : YALDA_COPY.nightGreetingDefault;
 }
 
+/** Deterministic FNV-1a hash mapping a string seed into [0, length). */
+export function hashStringToIndex(seed: string, length: number): number {
+  if (length <= 0) return 0;
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < seed.length; i++) {
+    hash ^= seed.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0) % length;
+}
+
+/** Picks a stable Hafez verse index per user device and night (`dateKey + deviceId`). */
+export function pickDailyHafezIndex(dateKey: string, deviceId: string, length: number): number {
+  return hashStringToIndex(`${dateKey}::${deviceId}`, length);
+}
+
+/** Formats a Hafez verse for sharing via ShareCardModal. */
+export function formatHafezShareText(verse: readonly [string, string]): string {
+  return `فال یلدای من در یادواره شهدا: «${verse[0]} / ${verse[1]}» — yar76.ir`;
+}
+
 export type SeasonalThemeMode = "auto" | "on" | "off";
 export type YaldaPhase = "before" | "night" | "after";
 

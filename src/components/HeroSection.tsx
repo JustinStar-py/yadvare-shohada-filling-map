@@ -6,13 +6,15 @@ import CommunityProgress from "./CommunityProgress";
 import SalawatButton from "./SalawatButton";
 import OdometerNumber from "./ui/OdometerNumber";
 import { PublicCampaignState, SalawatSubmissionResponse } from "@/types/campaign";
-import { toPersianDigits } from "@/lib/utils";
+import { toPersianDigits, formatPersianNumber } from "@/lib/utils";
 import { useCountUp } from "@/lib/client/use-count-up";
 import { Calendar, Target, Sparkles, Rocket, Mail } from "lucide-react";
 import { UserDailyMission } from "@/components/DailyMissionTourModal";
 import MemorialDialogModal from "./MemorialDialogModal";
 import YaldaCountdown from "./YaldaCountdown";
 import YaldaScene from "./YaldaScene";
+import HafezFalModal from "./yalda/HafezFalModal";
+import PomegranateSeedBurst from "./yalda/PomegranateSeedBurst";
 import { YALDA_COPY, type YaldaPhase } from "@/lib/client/yalda";
 
 interface HeroSectionProps {
@@ -36,6 +38,7 @@ interface HeroSectionProps {
   yaldaGreeting?: string;
   showYaldaToggle?: boolean;
   onToggleYalda?: () => void;
+  onShareFal?: (shareText: string) => void;
 }
 
 export default function HeroSection({
@@ -57,6 +60,7 @@ export default function HeroSection({
   yaldaGreeting,
   showYaldaToggle = false,
   onToggleYalda,
+  onShareFal,
 }: HeroSectionProps) {
   const { mission, daysRemaining, campaignPhase } = campaignState;
   const activeMissile = campaignState.settings.activeMissileModel || "kheibar";
@@ -67,6 +71,7 @@ export default function HeroSection({
   const enableCameraShake = campaignState.settings.enableCameraShake ?? true;
   const [isRocketReady, setIsRocketReady] = useState(false);
   const [showMemorialModal, setShowMemorialModal] = useState(false);
+  const [falOpen, setFalOpen] = useState(false);
 
   useEffect(() => {
     if (isRocketReady) return;
@@ -133,6 +138,15 @@ export default function HeroSection({
                 mountedOverride={yaldaMounted}
               />
             )}
+            {yaldaMounted && yaldaEnabled && yaldaPhase === "night" && (
+              <span
+                dir="rtl"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-[#2a0e14]/82 border border-red-500/40 text-amber-100/95 tabular-nums shadow-[0_4px_14px_rgba(127,29,29,0.35)]"
+              >
+                <span aria-hidden="true" className="w-2 h-2 rounded-full bg-red-500 shadow-[0_0_6px_rgba(220,38,38,0.9)]" />
+                <span>{YALDA_COPY.pomegranateCounter(formatPersianNumber(mission.currentCount))}</span>
+              </span>
+            )}
             {showYaldaToggle && onToggleYalda && (
               <button
                 type="button"
@@ -169,6 +183,28 @@ export default function HeroSection({
       >
         {yaldaMounted && yaldaEnabled && <YaldaScene isCinematicActive={isCinematicActive} />}
       </div>
+
+      {/* ── Interactive Transparent Hit Target over Divan-e Hafez (accessible button, not interactive SVG) ── */}
+      {yaldaMounted && yaldaEnabled && !isCinematicActive && (
+        <div className="yalda-sofreh-stage absolute inset-x-0 flex justify-center items-end pointer-events-none z-[2]">
+          <div className="yalda-sofreh-svg relative w-full max-w-5xl pointer-events-none">
+            <button
+              type="button"
+              onClick={() => setFalOpen(true)}
+              aria-label="گرفتن فال حافظ"
+              title="گرفتن فال حافظ شب یلدا"
+              className="group pointer-events-auto absolute bottom-[14%] left-[74%] sm:left-[75%] w-20 sm:w-24 h-14 sm:h-16 rounded-2xl cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 transition-transform duration-200 hover:scale-105"
+            >
+              <span className="opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200 absolute -top-6 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-full bg-[#2a0e14]/92 border border-amber-400/50 text-[10px] font-bold text-amber-200 shadow-lg pointer-events-none">
+                فال حافظ ✦
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ── Flying Pomegranate Aril Feedback on Yalda Night ── */}
+      <PomegranateSeedBurst active={yaldaMounted && yaldaEnabled && yaldaPhase === "night" && !isCinematicActive} />
 
       {/* ── Full-Viewport 3D Rocket Stage Canvas ── */}
       <div className="absolute inset-0 w-full h-full pointer-events-none z-[1]">
@@ -413,6 +449,15 @@ export default function HeroSection({
         campaignPhase={campaignPhase}
         customShareMessage={campaignState.settings.shareMessage}
       />
+
+      {yaldaMounted && yaldaEnabled && (
+        <HafezFalModal
+          isOpen={falOpen}
+          onClose={() => setFalOpen(false)}
+          dateKey={campaignState.tehranDate}
+          onShareFal={onShareFal}
+        />
+      )}
     </section>
   );
 }

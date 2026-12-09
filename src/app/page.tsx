@@ -58,6 +58,7 @@ export default function HomePage() {
   const [hasLiftedOff, setHasLiftedOff] = useState(false);
   const [showLaunchOverlay, setShowLaunchOverlay] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
+  const [falShareMessage, setFalShareMessage] = useState<string | null>(null);
   const [energyBurstTrigger, setEnergyBurstTrigger] = useState(0);
   const [readyBloomTrigger, setReadyBloomTrigger] = useState(0);
 
@@ -973,6 +974,10 @@ export default function HomePage() {
           yaldaGreeting={state.settings.yaldaGreeting}
           showYaldaToggle={yaldaCanToggle}
           onToggleYalda={handleToggleYalda}
+          onShareFal={(text) => {
+            setFalShareMessage(text);
+            setShowShareModal(true);
+          }}
         />
 
         {/* Below-the-fold Secondary Remembrance & Info Sections */}
@@ -1032,11 +1037,14 @@ export default function HomePage() {
       {/* Social Media Share Card Modal */}
       <ShareCardModal
         isOpen={showShareModal}
-        onClose={() => setShowShareModal(false)}
+        onClose={() => {
+          setShowShareModal(false);
+          setFalShareMessage(null);
+        }}
         salawatCount={state.mission.currentCount}
         daysRemaining={state.daysRemaining}
         tehranDate={state.tehranDate}
-        customShareMessage={state.settings.shareMessage}
+        customShareMessage={falShareMessage ?? state.settings.shareMessage}
       />
 
       {/* Daily Memorial Mission 3D Cinematic Tour Modal */}
