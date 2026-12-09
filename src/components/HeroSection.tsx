@@ -36,8 +36,6 @@ interface HeroSectionProps {
   yaldaMounted?: boolean;
   yaldaPhase?: YaldaPhase;
   yaldaGreeting?: string;
-  showYaldaToggle?: boolean;
-  onToggleYalda?: () => void;
   onShareFal?: (shareText: string) => void;
 }
 
@@ -58,8 +56,6 @@ export default function HeroSection({
   yaldaMounted = false,
   yaldaPhase = "before",
   yaldaGreeting,
-  showYaldaToggle = false,
-  onToggleYalda,
   onShareFal,
 }: HeroSectionProps) {
   const { mission, daysRemaining, campaignPhase } = campaignState;
@@ -103,42 +99,14 @@ export default function HeroSection({
             : "translate-y-0 opacity-100 scale-100"
         }`}
       >
-        <button
-          type="button"
-          onClick={() => {
-            setShowMemorialModal(true);
-          }}
-          className="group inline-flex items-center gap-2.5 px-4 sm:px-6 py-2 sm:py-2.5 rounded-full liquid-glass-pill-gold hover:border-amber-400/80 shadow-[0_8px_30px_rgba(245,158,11,0.25)] hover:shadow-[0_8px_36px_rgba(245,158,11,0.4)] cursor-pointer ios-press pointer-events-auto"
-          title="مشاهده اطلاعات و شمارشگر معکوس یادواره شهدا"
-        >
-          <Calendar className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-amber-400 group-hover:scale-110 transition-transform duration-200 shrink-0" />
-          <span className="text-sm sm:text-base font-bold text-slate-100">
-            {campaignPhase === "memorial_day" ? (
-              <strong className="text-amber-300 font-black">امروز، روز برگزاری یادواره شهدا</strong>
-            ) : daysRemaining === 1 ? (
-              <strong className="text-amber-300 font-black">فردا، روز یادواره شهدای والامقام</strong>
-            ) : (
-              <>
-                <strong className="text-amber-300 text-base sm:text-lg font-black tabular-nums">{toPersianDigits(daysRemaining)}</strong> روز مانده تا یادواره شهدا
-              </>
-            )}
-          </span>
-          <span className="text-[10px] text-amber-300/90 bg-amber-500/20 border border-amber-400/35 px-2 py-0.5 rounded-full font-bold hidden sm:inline-flex items-center gap-1 group-hover:bg-amber-500/30 transition-colors">
-            اطلاعات مراسم ↗
-          </span>
-        </button>
-
-        {/* ── Yalda Countdown & Theme Toggle Pill ── */}
-        {(yaldaEnabled || showYaldaToggle) && (
+        {yaldaMounted && yaldaEnabled ? (
           <div className="flex flex-wrap items-center justify-center gap-1.5 px-2 max-w-full pointer-events-auto">
-            {yaldaEnabled && (
-              <YaldaCountdown
-                greeting={yaldaGreeting}
-                phaseOverride={yaldaPhase}
-                mountedOverride={yaldaMounted}
-              />
-            )}
-            {yaldaMounted && yaldaEnabled && yaldaPhase === "night" && (
+            <YaldaCountdown
+              greeting={yaldaGreeting}
+              phaseOverride={yaldaPhase}
+              mountedOverride={yaldaMounted}
+            />
+            {yaldaPhase === "night" && (
               <span
                 dir="rtl"
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-[#2a0e14]/82 border border-red-500/40 text-amber-100/95 tabular-nums shadow-[0_4px_14px_rgba(127,29,29,0.35)]"
@@ -147,30 +115,32 @@ export default function HeroSection({
                 <span>{YALDA_COPY.pomegranateCounter(formatPersianNumber(mission.currentCount))}</span>
               </span>
             )}
-            {showYaldaToggle && onToggleYalda && (
-              <button
-                type="button"
-                onClick={onToggleYalda}
-                aria-pressed={yaldaEnabled}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold cursor-pointer ios-press transition-colors ${
-                  yaldaEnabled
-                    ? "bg-[#2a0e14]/88 border border-amber-400/45 text-amber-200 hover:border-amber-300/80 shadow-[0_4px_14px_rgba(127,29,29,0.4)]"
-                    : "liquid-glass-pill text-slate-300 hover:text-amber-200 hover:border-amber-400/45"
-                }`}
-                title={yaldaEnabled ? YALDA_COPY.toggleOnTitle : YALDA_COPY.toggleOffTitle}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    yaldaEnabled
-                      ? "bg-red-500 shadow-[0_0_6px_rgba(220,38,38,0.9)]"
-                      : "bg-slate-400"
-                  }`}
-                />
-                <span>{YALDA_COPY.toggleLabel}</span>
-              </button>
-            )}
           </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              setShowMemorialModal(true);
+            }}
+            className="group inline-flex items-center gap-2.5 px-4 sm:px-6 py-2 sm:py-2.5 rounded-full liquid-glass-pill-gold hover:border-amber-400/80 shadow-[0_8px_30px_rgba(245,158,11,0.25)] hover:shadow-[0_8px_36px_rgba(245,158,11,0.4)] cursor-pointer ios-press pointer-events-auto"
+            title="مشاهده اطلاعات و شمارشگر معکوس یادواره شهدا"
+          >
+            <Calendar className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-amber-400 group-hover:scale-110 transition-transform duration-200 shrink-0" />
+            <span className="text-sm sm:text-base font-bold text-slate-100">
+              {campaignPhase === "memorial_day" ? (
+                <strong className="text-amber-300 font-black">امروز، روز برگزاری یادواره شهدا</strong>
+              ) : daysRemaining === 1 ? (
+                <strong className="text-amber-300 font-black">فردا، روز یادواره شهدای والامقام</strong>
+              ) : (
+                <>
+                  <strong className="text-amber-300 text-base sm:text-lg font-black tabular-nums">{toPersianDigits(daysRemaining)}</strong> روز مانده تا یادواره شهدا
+                </>
+              )}
+            </span>
+            <span className="text-[10px] text-amber-300/90 bg-amber-500/20 border border-amber-400/35 px-2 py-0.5 rounded-full font-bold hidden sm:inline-flex items-center gap-1 group-hover:bg-amber-500/30 transition-colors">
+              اطلاعات مراسم ↗
+            </span>
+          </button>
         )}
       </div>
 
@@ -193,7 +163,7 @@ export default function HeroSection({
               onClick={() => setFalOpen(true)}
               aria-label="گرفتن فال حافظ"
               title="گرفتن فال حافظ شب یلدا"
-              className="group pointer-events-auto touch-manipulation absolute bottom-[14%] left-[74%] w-[14%] min-w-[52px] h-[30%] min-h-[44px] rounded-2xl cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 transition-transform duration-200 active:scale-95 hover:scale-105"
+              className="group pointer-events-auto touch-manipulation absolute bottom-[26%] left-[72%] w-[16%] min-w-[56px] h-[34%] min-h-[44px] rounded-2xl cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 transition-transform duration-200 active:scale-95 hover:scale-105"
             >
               <span className="opacity-85 sm:opacity-0 sm:group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200 absolute -top-5 sm:-top-6 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-full bg-[#2a0e14]/92 border border-amber-400/50 text-[9px] sm:text-[10px] font-bold text-amber-200 shadow-lg pointer-events-none">
                 فال حافظ ✦

@@ -6,7 +6,7 @@ interface NutBowlProps {
 
 export default function NutBowl({ brassBowlUrl }: NutBowlProps) {
   return (
-    <g transform="translate(722, 232)">
+    <g transform="translate(724, 196) scale(1.24)">
       <ellipse cx="0" cy="26" rx="40" ry="7" fill="#120508" opacity="0.6" />
       {/* Mound of pistachios, almonds, walnuts, and red berries */}
       <g>

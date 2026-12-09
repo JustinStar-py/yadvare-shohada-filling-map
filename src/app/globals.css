@@ -933,10 +933,10 @@ body {
 @keyframes yaldaPomegranateSway {
   0%,
   100% {
-    transform: rotate(0deg) translate(154px, 186px);
+    transform: rotate(0deg);
   }
   50% {
-    transform: rotate(1.6deg) translate(154px, 186px);
+    transform: rotate(1.8deg);
   }
 }
 
@@ -995,52 +995,58 @@ body {
   animation-play-state: paused;
 }
 
-/* Responsive sofreh positioning honoring mobile safe-area-inset-bottom & short viewports */
+/* Responsive sofreh positioning lifted cleanly above bottom CTA stack (honors safe-area & short screens) */
 .yalda-sofreh-base {
-  height: calc(138px + env(safe-area-inset-bottom, 0px));
+  height: calc(158px + env(safe-area-inset-bottom, 0px));
 }
 
 .yalda-sofreh-stage {
-  bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(148px + env(safe-area-inset-bottom, 0px));
 }
 
 .yalda-sofreh-svg {
-  height: 27vh;
-  min-height: 168px;
-  max-height: 320px;
+  height: 29vh;
+  min-height: 176px;
+  max-height: 310px;
 }
 
 /* Exact 8:3 aspect-ratio overlay matching the rendered xMidYMax meet SVG box on every viewport */
 .yalda-sofreh-hitlayer {
   aspect-ratio: 8 / 3;
-  width: min(100%, 64rem, calc(27vh * 8 / 3), calc(320px * 8 / 3));
+  width: min(100%, 64rem, calc(29vh * 8 / 3), calc(310px * 8 / 3));
 }
 
 @media (min-width: 640px) {
   .yalda-sofreh-base {
-    height: calc(132px + env(safe-area-inset-bottom, 0px));
+    height: calc(166px + env(safe-area-inset-bottom, 0px));
   }
   .yalda-sofreh-stage {
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(156px + env(safe-area-inset-bottom, 0px));
   }
 }
 
 @media (min-width: 768px) {
   .yalda-sofreh-base {
-    height: calc(98px + env(safe-area-inset-bottom, 0px));
+    height: calc(156px + env(safe-area-inset-bottom, 0px));
   }
   .yalda-sofreh-stage {
-    bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(146px + env(safe-area-inset-bottom, 0px));
   }
 }
 
 @media (max-height: 640px) {
+  .yalda-sofreh-base {
+    height: calc(142px + env(safe-area-inset-bottom, 0px));
+  }
+  .yalda-sofreh-stage {
+    bottom: calc(134px + env(safe-area-inset-bottom, 0px));
+  }
   .yalda-sofreh-svg {
-    height: 20vh;
-    min-height: 120px;
+    height: 22vh;
+    min-height: 126px;
   }
   .yalda-sofreh-hitlayer {
-    width: min(100%, 64rem, calc(20vh * 8 / 3));
+    width: min(100%, 64rem, calc(22vh * 8 / 3));
   }
 }
 

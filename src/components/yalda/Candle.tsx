@@ -4,6 +4,7 @@ interface CandleProps {
   variant: "lantern" | "stick";
   x: number;
   y: number;
+  scale?: number;
   lite: boolean;
   candleGlowUrl: string;
   flameUrl: string;
@@ -13,13 +14,16 @@ export default function Candle({
   variant,
   x,
   y,
+  scale = 1,
   lite,
   candleGlowUrl,
   flameUrl,
 }: CandleProps) {
+  const groupTransform = scale === 1 ? `translate(${x}, ${y})` : `translate(${x}, ${y}) scale(${scale})`;
+
   if (variant === "lantern") {
     return (
-      <g transform={`translate(${x}, ${y})`}>
+      <g transform={groupTransform}>
         {!lite && (
           <circle
             cx="0"
@@ -56,7 +60,7 @@ export default function Candle({
   }
 
   return (
-    <g transform={`translate(${x}, ${y})`}>
+    <g transform={groupTransform}>
       {!lite && (
         <circle
           cx="0"

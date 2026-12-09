@@ -40,13 +40,13 @@ export default function PomegranateSeedBurst({ active }: PomegranateSeedBurstPro
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const mobile = isMobileDevice();
-      const maxH = vh <= 640 ? vh * 0.2 : Math.min(320, vh * 0.27);
+      const maxH = vh <= 640 ? vh * 0.22 : Math.min(310, vh * 0.29);
       const renderedWidth = Math.min(vw, 1024, maxH * (8 / 3));
       const renderedHeight = renderedWidth * (3 / 8);
       const stageLeft = (vw - renderedWidth) / 2;
-      const stageBottom = vw >= 768 ? 36 : vw >= 640 ? 76 : 82;
-      const targetX = stageLeft + renderedWidth * 0.19 + (Math.random() - 0.5) * 20;
-      const targetY = vh - stageBottom - renderedHeight * 0.3 + (Math.random() - 0.5) * 14;
+      const stageBottom = vh <= 640 ? 134 : vw >= 768 ? 146 : vw >= 640 ? 156 : 148;
+      const targetX = stageLeft + renderedWidth * 0.2 + (Math.random() - 0.5) * 20;
+      const targetY = vh - stageBottom - renderedHeight * 0.44 + (Math.random() - 0.5) * 14;
 
       const id = ++nextIdRef.current;
       const seed: FlyingSeed = {

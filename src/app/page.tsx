@@ -35,10 +35,8 @@ export default function HomePage() {
   const [state, setState] = useState<PublicCampaignState | null>(null);
   const {
     enabled: yaldaEnabled,
-    canToggle: yaldaCanToggle,
     mounted: yaldaMounted,
     phase: yaldaPhase,
-    toggle: handleToggleYalda,
   } = useYaldaTheme({
     adminMode: state?.settings.yaldaThemeMode,
     allowUserToggle: state?.settings.yaldaAllowUserToggle,
@@ -972,8 +970,6 @@ export default function HomePage() {
           yaldaMounted={yaldaMounted}
           yaldaPhase={yaldaPhase}
           yaldaGreeting={state.settings.yaldaGreeting}
-          showYaldaToggle={yaldaCanToggle}
-          onToggleYalda={handleToggleYalda}
           onShareFal={(text) => {
             setFalShareMessage(text);
             setShowShareModal(true);
