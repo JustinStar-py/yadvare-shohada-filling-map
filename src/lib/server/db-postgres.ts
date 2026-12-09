@@ -5,6 +5,7 @@ import {
   MartyrProfile,
   ConstellationStar,
   DEFAULT_SHARE_MESSAGE,
+  DEFAULT_YALDA_GREETING,
 } from "@/types/campaign";
 import { getShahidiehMartyrProfiles } from "@/lib/data/shohada-shahidieh";
 import { getTehranDateString } from "@/lib/utils";
@@ -105,6 +106,11 @@ function getInitialData(): DatabaseSchema {
     finalMessage: "در این مسیر نورانی، با هم هزاران صلوات تقدیم روح پرفتوح شهدا کردیم. یادشان تا ابد در دل‌ها جاودان باد.",
     isCompleted: false,
     shareMessage: DEFAULT_SHARE_MESSAGE,
+    yaldaThemeMode: "auto",
+    yaldaAllowUserToggle: true,
+    yaldaGreeting: DEFAULT_YALDA_GREETING,
+    yaldaTintFuel: false,
+    yaldaSnow: false,
   };
 
   return {

@@ -26,7 +26,10 @@ export const PublicStateSchema = z.object({
     visualPreset: z.enum(["calm", "balanced", "intense"]), finalMessage: z.string(), isCompleted: z.boolean(),
     activeMissileModel: z.string().optional(), shareMessage: z.string().optional(),
     enableAmbientSound: z.boolean().optional(), ambientSoundVolume: z.number().optional(),
-    enablePlaygroundMusic: z.boolean().optional(), playgroundMusicVolume: z.number().optional() }).passthrough(),
+    enablePlaygroundMusic: z.boolean().optional(), playgroundMusicVolume: z.number().optional(),
+    yaldaThemeMode: z.enum(["auto", "on", "off"]).optional(), yaldaAllowUserToggle: z.boolean().optional(),
+    yaldaGreeting: z.string().max(140).optional(), yaldaTintFuel: z.boolean().optional(),
+    yaldaSnow: z.boolean().optional() }).passthrough(),
 });
 export const PersonalMissionResponseSchema = z.object({
   success: z.literal(true), martyr: MartyrProfileSchema.extend({ id: z.string() }),

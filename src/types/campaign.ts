@@ -42,6 +42,9 @@ export interface ConstellationStar {
 
 export type MissileModel = "kheibar" | "fattah" | "sejjil" | "khorramshahr" | "emad" | "reyhaneh" | "shahed136";
 export type DroneMode = "cinematic_explosion" | "swarm_salawat";
+export const SeasonalThemeModeSchema = z.enum(["auto", "on", "off"]);
+export type SeasonalThemeMode = z.infer<typeof SeasonalThemeModeSchema>;
+export const DEFAULT_YALDA_GREETING = "شب یلدا را با یاد شهدا به صبح می‌رسانیم";
 
 export const DEFAULT_SHARE_MESSAGE = `«پویش معنوی یادواره ۷۶ شهید شهیدیه میبد»
 🕊️ هر صلوات، یک قدم تا پرواز
@@ -87,6 +90,11 @@ export interface CampaignSettings {
   ambientSoundVolume?: number;
   enablePlaygroundMusic?: boolean;
   playgroundMusicVolume?: number;
+  yaldaThemeMode?: SeasonalThemeMode;
+  yaldaAllowUserToggle?: boolean;
+  yaldaGreeting?: string;
+  yaldaTintFuel?: boolean;
+  yaldaSnow?: boolean;
 }
 
 export interface AdminAuditLog {
@@ -131,6 +139,11 @@ export interface PublicCampaignState {
     ambientSoundVolume?: number;
     enablePlaygroundMusic?: boolean;
     playgroundMusicVolume?: number;
+    yaldaThemeMode?: SeasonalThemeMode;
+    yaldaAllowUserToggle?: boolean;
+    yaldaGreeting?: string;
+    yaldaTintFuel?: boolean;
+    yaldaSnow?: boolean;
   };
 }
 
@@ -198,6 +211,11 @@ export const UpdateSettingsSchema = z.object({
   ambientSoundVolume: z.number().min(0).max(100).optional(),
   enablePlaygroundMusic: z.boolean().optional(),
   playgroundMusicVolume: z.number().min(0).max(100).optional(),
+  yaldaThemeMode: SeasonalThemeModeSchema.optional(),
+  yaldaAllowUserToggle: z.boolean().optional(),
+  yaldaGreeting: z.string().max(140).optional(),
+  yaldaTintFuel: z.boolean().optional(),
+  yaldaSnow: z.boolean().optional(),
 });
 
 export const TargetOverrideSchema = z.object({

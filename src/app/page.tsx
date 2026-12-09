@@ -32,13 +32,17 @@ const STATE_PRECEDENCE: Record<string, number> = {
 };
 
 export default function HomePage() {
+  const [state, setState] = useState<PublicCampaignState | null>(null);
   const {
     enabled: yaldaEnabled,
-    inSeason: yaldaInSeason,
+    canToggle: yaldaCanToggle,
     mounted: yaldaMounted,
+    phase: yaldaPhase,
     toggle: handleToggleYalda,
-  } = useYaldaTheme();
-  const [state, setState] = useState<PublicCampaignState | null>(null);
+  } = useYaldaTheme({
+    adminMode: state?.settings.yaldaThemeMode,
+    allowUserToggle: state?.settings.yaldaAllowUserToggle,
+  });
   const [loading, setLoading] = useState(true);
   const [isTourOpen, setIsTourOpen] = useState(false);
   // Cinematic memorial intro: once per user, preloads the main experience.
@@ -952,7 +956,10 @@ export default function HomePage() {
           onOpenMissionCard={handleOpenMissionCard}
           onRenewMission={handleRenewMission}
           yaldaEnabled={yaldaEnabled}
-          showYaldaToggle={yaldaMounted && (yaldaInSeason || yaldaEnabled)}
+          yaldaMounted={yaldaMounted}
+          yaldaPhase={yaldaPhase}
+          yaldaGreeting={state.settings.yaldaGreeting}
+          showYaldaToggle={yaldaCanToggle}
           onToggleYalda={handleToggleYalda}
         />
 

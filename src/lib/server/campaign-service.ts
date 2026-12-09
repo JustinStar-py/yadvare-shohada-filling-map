@@ -6,6 +6,7 @@ import {
   CampaignSettings,
   AdminAuditLog,
   SalawatSubmissionResponse,
+  DEFAULT_YALDA_GREETING,
 } from "@/types/campaign";
 import { readDb, mutateDb, mutateDbFast, forceFlush, DatabaseSchema } from "./db";
 import { sseBroadcaster } from "./sse-broadcaster";
@@ -211,6 +212,11 @@ export class CampaignService {
         ambientSoundVolume: db.settings.ambientSoundVolume ?? 80,
         enablePlaygroundMusic: db.settings.enablePlaygroundMusic ?? true,
         playgroundMusicVolume: db.settings.playgroundMusicVolume ?? 75,
+        yaldaThemeMode: db.settings.yaldaThemeMode ?? "auto",
+        yaldaAllowUserToggle: db.settings.yaldaAllowUserToggle ?? true,
+        yaldaGreeting: db.settings.yaldaGreeting ?? DEFAULT_YALDA_GREETING,
+        yaldaTintFuel: db.settings.yaldaTintFuel ?? false,
+        yaldaSnow: db.settings.yaldaSnow ?? false,
       },
     };
   }
@@ -638,6 +644,11 @@ export class CampaignService {
         ambientSoundVolume: settings.ambientSoundVolume ?? 80,
         enablePlaygroundMusic: settings.enablePlaygroundMusic ?? true,
         playgroundMusicVolume: settings.playgroundMusicVolume ?? 75,
+        yaldaThemeMode: settings.yaldaThemeMode ?? "auto",
+        yaldaAllowUserToggle: settings.yaldaAllowUserToggle ?? true,
+        yaldaGreeting: settings.yaldaGreeting ?? DEFAULT_YALDA_GREETING,
+        yaldaTintFuel: settings.yaldaTintFuel ?? false,
+        yaldaSnow: settings.yaldaSnow ?? false,
       },
     });
 

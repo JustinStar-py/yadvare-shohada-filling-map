@@ -7,6 +7,7 @@ import {
   ConstellationStar,
   AdminAuditLog,
   DEFAULT_SHARE_MESSAGE,
+  DEFAULT_YALDA_GREETING,
 } from "@/types/campaign";
 import { getShahidiehMartyrProfiles } from "@/lib/data/shohada-shahidieh";
 import { getTehranDateString } from "@/lib/utils";
@@ -149,6 +150,11 @@ function getInitialData(): DatabaseSchema {
     ambientSoundVolume: 80,
     enablePlaygroundMusic: true,
     playgroundMusicVolume: 75,
+    yaldaThemeMode: "auto",
+    yaldaAllowUserToggle: true,
+    yaldaGreeting: DEFAULT_YALDA_GREETING,
+    yaldaTintFuel: false,
+    yaldaSnow: false,
   };
 
   return {

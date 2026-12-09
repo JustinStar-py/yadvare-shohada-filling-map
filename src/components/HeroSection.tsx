@@ -13,6 +13,7 @@ import { UserDailyMission } from "@/components/DailyMissionTourModal";
 import MemorialDialogModal from "./MemorialDialogModal";
 import YaldaCountdown from "./YaldaCountdown";
 import YaldaScene from "./YaldaScene";
+import type { YaldaPhase } from "@/lib/client/yalda";
 
 interface HeroSectionProps {
   campaignState: PublicCampaignState;
@@ -30,6 +31,9 @@ interface HeroSectionProps {
   onOpenMissionCard?: () => void;
   onRenewMission?: () => void;
   yaldaEnabled?: boolean;
+  yaldaMounted?: boolean;
+  yaldaPhase?: YaldaPhase;
+  yaldaGreeting?: string;
   showYaldaToggle?: boolean;
   onToggleYalda?: () => void;
 }
@@ -48,6 +52,9 @@ export default function HeroSection({
   userMission,
   onOpenMissionCard,
   yaldaEnabled = false,
+  yaldaMounted = false,
+  yaldaPhase = "before",
+  yaldaGreeting,
   showYaldaToggle = false,
   onToggleYalda,
 }: HeroSectionProps) {
@@ -119,7 +126,13 @@ export default function HeroSection({
         {/* ── Yalda Countdown & Theme Toggle Pill ── */}
         {(yaldaEnabled || showYaldaToggle) && (
           <div className="flex flex-wrap items-center justify-center gap-1.5 pointer-events-auto">
-            {yaldaEnabled && <YaldaCountdown />}
+            {yaldaEnabled && (
+              <YaldaCountdown
+                greeting={yaldaGreeting}
+                phaseOverride={yaldaPhase}
+                mountedOverride={yaldaMounted}
+              />
+            )}
             {showYaldaToggle && onToggleYalda && (
               <button
                 type="button"

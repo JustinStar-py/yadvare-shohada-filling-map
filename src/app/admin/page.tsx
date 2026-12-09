@@ -27,6 +27,9 @@ import {
   Zap,
   LogOut,
   Share2,
+  Moon,
+  Snowflake,
+  Flame,
 } from "lucide-react";
 import {
   CampaignSettings,
@@ -35,7 +38,10 @@ import {
   ConstellationStar,
   AdminAuditLog,
   DEFAULT_SHARE_MESSAGE,
+  DEFAULT_YALDA_GREETING,
+  SeasonalThemeMode,
 } from "@/types/campaign";
+import { formatYaldaDateLabel, getYaldaRemaining } from "@/lib/client/yalda";
 import { MISSILE_MODELS, MissileModel } from "@/components/engine/missile-catalog";
 import { formatPersianNumber, toPersianDigits, formatTehranTime, formatJalaliDate } from "@/lib/utils";
 import dynamic from "next/dynamic";
@@ -425,6 +431,33 @@ export default function AdminPage() {
         showNotification(`${labels[key]} روی ${toPersianDigits(volume)}٪ ذخیره شد`);
       } else {
         showNotification("خطا در ذخیره درصد صدا", "error");
+      }
+    } catch {
+      showNotification("خطای ارتباط با سرور", "error");
+    }
+  };
+
+  const handleUpdateYaldaSettings = async (
+    patch: Partial<
+      Pick<
+        CampaignSettings,
+        "yaldaThemeMode" | "yaldaAllowUserToggle" | "yaldaGreeting" | "yaldaTintFuel" | "yaldaSnow"
+      >
+    >,
+    successMsg: string
+  ) => {
+    try {
+      setSettings((prev) => (prev ? { ...prev, ...patch } : prev));
+      const res = await fetch("/api/admin/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patch),
+      });
+      if (res.ok) {
+        showNotification(successMsg);
+        loadAdminData();
+      } else {
+        showNotification("خطا در ذخیره تنظیمات تم یلدا", "error");
       }
     } catch {
       showNotification("خطای ارتباط با سرور", "error");
@@ -1404,6 +1437,214 @@ export default function AdminPage() {
                       {(settings?.enablePlaygroundMusic ?? true) ? "پخش خودکار سرود در صفحه اصلی" : "موسیقی پس‌زمینه خاموش است"}
                     </span>
                   </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Yalda Night Seasonal Theme Control Panel */}
+            <div className="md:col-span-3 p-6 rounded-3xl bg-slate-900/80 border border-red-900/50 flex flex-col gap-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                <div>
+                  <h3 className="text-base font-bold text-slate-100 flex items-center gap-2">
+                    <Moon className="w-5 h-5 text-red-400" />
+                    <span>مدیریت تم مناسبتی شب یلدا</span>
+                  </h3>
+                  <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                    وضعیت نمایش سفره یلدا، متن تبریک شب یلدا، مجوز تغییر تم توسط کاربر و جلوه‌های بصری یلدایی را به صورت آنی مدیریت کنید:
+                  </p>
+                </div>
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-red-950/60 border border-red-800/50 text-[11px] text-amber-200 shrink-0">
+                  <Calendar className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <span>
+                    یلدای بعدی: <strong>{formatYaldaDateLabel()}</strong>{" "}
+                    ({toPersianDigits(getYaldaRemaining().days)} روز دیگر)
+                  </span>
+                </div>
+              </div>
+
+              {/* ۳-State Mode Segmented Control */}
+              <div className="flex flex-col gap-2">
+                <span className="text-xs font-bold text-slate-200">حالت نمایش تم یلدا</span>
+                <div className="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-slate-950 border border-slate-800">
+                  {(
+                    [
+                      { value: "auto", label: "خودکار (بر اساس تقویم)" },
+                      { value: "on", label: "همیشه روشن" },
+                      { value: "off", label: "خاموش" },
+                    ] as { value: SeasonalThemeMode; label: string }[]
+                  ).map((opt) => {
+                    const active = (settings?.yaldaThemeMode ?? "auto") === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() =>
+                          handleUpdateYaldaSettings(
+                            { yaldaThemeMode: opt.value },
+                            `حالت تم یلدا روی «${opt.label}» ذخیره شد`
+                          )
+                        }
+                        className={`py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                          active
+                            ? "bg-red-900/70 text-amber-200 border border-amber-400/50 shadow-sm"
+                            : "text-slate-400 hover:text-slate-200 border border-transparent"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Greeting Text Override */}
+              <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 flex flex-col gap-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="yalda-greeting-input" className="text-xs font-bold text-slate-200">
+                    متن پیام پیل در شب یلدا
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleUpdateYaldaSettings(
+                        { yaldaGreeting: DEFAULT_YALDA_GREETING },
+                        "متن شب یلدا به پیش‌فرض بازنشانی شد"
+                      )
+                    }
+                    className="text-[11px] text-amber-400 hover:text-amber-300 underline underline-offset-2 cursor-pointer"
+                  >
+                    بازنشانی پیش‌فرض
+                  </button>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    id="yalda-greeting-input"
+                    type="text"
+                    maxLength={140}
+                    value={settings?.yaldaGreeting ?? DEFAULT_YALDA_GREETING}
+                    onChange={(e) =>
+                      setSettings((prev) => (prev ? { ...prev, yaldaGreeting: e.target.value } : prev))
+                    }
+                    placeholder={DEFAULT_YALDA_GREETING}
+                    className="flex-1 py-2 px-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 text-xs focus:outline-none focus:border-amber-400/70"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleUpdateYaldaSettings(
+                        { yaldaGreeting: (settings?.yaldaGreeting ?? DEFAULT_YALDA_GREETING).trim() || DEFAULT_YALDA_GREETING },
+                        "متن پیام شب یلدا ذخیره شد"
+                      )
+                    }
+                    className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition-colors cursor-pointer shrink-0"
+                  >
+                    ذخیره متن
+                  </button>
+                </div>
+              </div>
+
+              {/* Secondary Toggles Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {/* User Toggle Permission */}
+                <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center justify-between gap-3">
+                  <div>
+                    <span className="text-xs font-bold text-slate-100 block">اجازه تغییر تم توسط کاربر</span>
+                    <span className="text-[11px] text-slate-400 block mt-0.5">
+                      نمایش دکمه روشن/خاموش کردن تم یلدا در صفحه اصلی
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = !(settings?.yaldaAllowUserToggle ?? true);
+                      handleUpdateYaldaSettings(
+                        { yaldaAllowUserToggle: next },
+                        `امکان تغییر تم یلدا توسط کاربر ${next ? "فعال شد" : "غیرفعال شد"}`
+                      );
+                    }}
+                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${
+                      (settings?.yaldaAllowUserToggle ?? true) ? "bg-emerald-500" : "bg-slate-700"
+                    }`}
+                    dir="ltr"
+                    role="switch"
+                    aria-checked={settings?.yaldaAllowUserToggle ?? true}
+                  >
+                    <span
+                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg transition duration-200 ${
+                        (settings?.yaldaAllowUserToggle ?? true) ? "translate-x-5" : "translate-x-0"
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* Pomegranate Fuel Tint (Optional, default OFF) */}
+                <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center justify-between gap-3">
+                  <div className="flex items-start gap-2">
+                    <Flame className="w-4 h-4 text-red-400 mt-0.5 shrink-0" />
+                    <div>
+                      <span className="text-xs font-bold text-slate-100 block">رنگ سوخت اناری در یلدا</span>
+                      <span className="text-[11px] text-slate-400 block mt-0.5">
+                        در حالت خاموش، رنگ پیش‌فرض سوخت (مثل نارنجی شاهد) حفظ می‌شود
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = !(settings?.yaldaTintFuel ?? false);
+                      handleUpdateYaldaSettings(
+                        { yaldaTintFuel: next },
+                        `تغییر رنگ سوخت به اناری ${next ? "فعال شد" : "غیرفعال شد"}`
+                      );
+                    }}
+                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${
+                      (settings?.yaldaTintFuel ?? false) ? "bg-red-500" : "bg-slate-700"
+                    }`}
+                    dir="ltr"
+                    role="switch"
+                    aria-checked={settings?.yaldaTintFuel ?? false}
+                  >
+                    <span
+                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg transition duration-200 ${
+                        (settings?.yaldaTintFuel ?? false) ? "translate-x-5" : "translate-x-0"
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* Winter Snow Layer (Optional, default OFF) */}
+                <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center justify-between gap-3">
+                  <div className="flex items-start gap-2">
+                    <Snowflake className="w-4 h-4 text-sky-300 mt-0.5 shrink-0" />
+                    <div>
+                      <span className="text-xs font-bold text-slate-100 block">بارش برف ملایم زمستانی</span>
+                      <span className="text-[11px] text-slate-400 block mt-0.5">
+                        ذرات سبک برف در آسمان شب (در حالت سبک خاموش است)
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = !(settings?.yaldaSnow ?? false);
+                      handleUpdateYaldaSettings(
+                        { yaldaSnow: next },
+                        `بارش برف ملایم زمستانی ${next ? "فعال شد" : "غیرفعال شد"}`
+                      );
+                    }}
+                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${
+                      (settings?.yaldaSnow ?? false) ? "bg-sky-500" : "bg-slate-700"
+                    }`}
+                    dir="ltr"
+                    role="switch"
+                    aria-checked={settings?.yaldaSnow ?? false}
+                  >
+                    <span
+                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg transition duration-200 ${
+                        (settings?.yaldaSnow ?? false) ? "translate-x-5" : "translate-x-0"
+                      }`}
+                    />
+                  </button>
                 </div>
               </div>
             </div>

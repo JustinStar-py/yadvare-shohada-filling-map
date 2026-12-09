@@ -11,6 +11,9 @@ import {
 
 interface YaldaCountdownProps {
   className?: string;
+  greeting?: string;
+  phaseOverride?: YaldaPhase;
+  mountedOverride?: boolean;
 }
 
 interface YaldaSnapshot {
@@ -64,7 +67,15 @@ function PomegranateIcon({ className = "w-3.5 h-3.5" }: { className?: string }) 
   );
 }
 
-export default function YaldaCountdown({ className = "" }: YaldaCountdownProps) {
+export default function YaldaCountdown({
+  className = "",
+  greeting,
+  phaseOverride,
+  mountedOverride,
+}: YaldaCountdownProps) {
+  void greeting;
+  void phaseOverride;
+  void mountedOverride;
   const [mounted, setMounted] = useState(false);
   const [snapshot, setSnapshot] = useState<YaldaSnapshot>(INITIAL_SNAPSHOT);
 
