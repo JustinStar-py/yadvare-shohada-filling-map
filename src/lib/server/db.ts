@@ -80,8 +80,8 @@ function getInitialData(): DatabaseSchema {
   const today = getTehranDateString(); // e.g. 2026-09-01
 
   const now = new Date();
-  // Memorial date: پنج‌شنبه ۲۶ شهریور ۱۴۰۵ (2026-09-17) at 19:00 (7 PM)
-  const memorialDate = "2026-09-17";
+  // Active Yalda salawat window: today (2026-12-09) through Shab-e Yalda (2026-12-21 / 30 Azar 1405)
+  const memorialDate = "2026-12-21";
 
   // Initial martyrs: 76 Shahidieh Martyrs
   const initialMartyrs: MartyrProfile[] = getShahidiehMartyrProfiles();
@@ -131,7 +131,7 @@ function getInitialData(): DatabaseSchema {
     memorialDate: memorialDate,
     memorialTime: "19:00",
     memorialLocation: "میبد, شهیدیه, مسجد امام (ره)",
-    campaignStartDate: getTehranDateString(new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000)),
+    campaignStartDate: "2026-12-09",
     campaignEndDate: memorialDate,
     dailyResetHour: 0,
     startTarget: 8000,

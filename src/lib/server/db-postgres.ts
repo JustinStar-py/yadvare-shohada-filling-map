@@ -49,7 +49,7 @@ function getInitialData(): DatabaseSchema {
   const today = getTehranDateString();
 
   const now = new Date();
-  const memorialDate = "2026-09-17";
+  const memorialDate = "2026-12-21";
   const initialMartyrs: MartyrProfile[] = getShahidiehMartyrProfiles();
 
   const initialConstellation: ConstellationStar[] = [
@@ -95,7 +95,7 @@ function getInitialData(): DatabaseSchema {
     memorialDate: memorialDate,
     memorialTime: "19:00",
     memorialLocation: "میبد, شهیدیه, مسجد امام (ره)",
-    campaignStartDate: getTehranDateString(new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000)),
+    campaignStartDate: "2026-12-09",
     campaignEndDate: memorialDate,
     dailyResetHour: 0,
     startTarget: 8000,
