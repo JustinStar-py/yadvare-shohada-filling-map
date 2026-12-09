@@ -1,21 +1,34 @@
+"use client";
+
 import { useCallback, useEffect, useState } from "react";
 
-// Yalda Night: Monday 30 Azar 1405 (2026-12-21 18:00 to 2026-12-22 06:00 Asia/Tehran)
-export const YALDA_TARGET_ISO = "2026-12-21T18:00:00+03:30";
-export const YALDA_END_ISO = "2026-12-22T06:00:00+03:30";
-
-export const YALDA_THEME_STORAGE_KEY = "yadvare-yalda-theme";
-const YALDA_THEME_EVENT = "yadvare:yalda-theme-change";
-
-const YALDA_TARGET_MS = Date.parse(YALDA_TARGET_ISO);
-const YALDA_END_MS = Date.parse(YALDA_END_ISO);
+const TEHRAN_TZ = "Asia/Tehran";
+// Iran discontinued DST in 1401 SH; Asia/Tehran is permanently UTC+03:30.
+const TEHRAN_OFFSET = "+03:30";
 
 const MS_PER_SECOND = 1000;
 const MS_PER_MINUTE = 60 * MS_PER_SECOND;
 const MS_PER_HOUR = 60 * MS_PER_MINUTE;
 const MS_PER_DAY = 24 * MS_PER_HOUR;
 
+// Yalda night lasts 12 hours: 18:00 on 30 Azar until 06:00 on 1 Dey (Tehran time).
+const YALDA_NIGHT_DURATION_MS = 12 * MS_PER_HOUR;
+// Seasonal default-ON window: 14 days before Yalda evening until 24 hours after it ends.
+const SEASON_LEAD_MS = 14 * MS_PER_DAY;
+const AFTER_WINDOW_MS = 24 * MS_PER_HOUR;
+
+export const LEGACY_YALDA_THEME_STORAGE_KEY = "yadvare-yalda-theme";
+const YALDA_THEME_EVENT = "yadvare:yalda-theme-change";
+
+export type SeasonalThemeMode = "auto" | "on" | "off";
 export type YaldaPhase = "before" | "night" | "after";
+
+export interface YaldaWindow {
+  jalaliYear: number;
+  gregorianDate: string; // YYYY-MM-DD (30 Azar in Gregorian)
+  startMs: number; // 30 Azar 18:00 Asia/Tehran
+  endMs: number; // 1 Dey 06:00 Asia/Tehran
+}
 
 export interface YaldaRemaining {
   totalMs: number;
@@ -29,25 +42,80 @@ function toTimestamp(now: Date | number = Date.now()): number {
   return now instanceof Date ? now.getTime() : now;
 }
 
+/** Returns numeric Jalali year, month (1-12), and day (1-31) in Asia/Tehran. */
+export function getJalaliParts(date: Date): { jy: number; jm: number; jd: number } {
+  const parts = new Intl.DateTimeFormat("en-US-u-ca-persian", {
+    timeZone: TEHRAN_TZ,
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  }).formatToParts(date);
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((p) => p.type === type)?.value);
+  return { jy: get("year"), jm: get("month"), jd: get("day") };
+}
+
 /**
- * Returns the current Yalda phase relative to Asia/Tehran Yalda evening/night.
- * - "before": prior to 2026-12-21T18:00:00+03:30
- * - "night":  from 2026-12-21T18:00:00+03:30 until 2026-12-22T06:00:00+03:30
- * - "after":  from 2026-12-22T06:00:00+03:30 onward
+ * Finds the Gregorian date (YYYY-MM-DD) corresponding to 30 Azar of Jalali year `jy`.
+ * 30 Azar always falls between Dec 20 and Dec 22 of Gregorian year `jy + 621`.
+ */
+export function findAzar30Gregorian(jy: number): string {
+  const gy = jy + 621;
+  for (const day of [20, 21, 22]) {
+    const iso = `${gy}-12-${String(day).padStart(2, "0")}`;
+    const { jy: y, jm, jd } = getJalaliParts(new Date(`${iso}T12:00:00${TEHRAN_OFFSET}`));
+    if (y === jy && jm === 9 && jd === 30) {
+      return iso;
+    }
+  }
+  throw new Error(`Azar 30 not found for Jalali year ${jy}`);
+}
+
+/**
+ * Returns the active Yalda window for `now`.
+ * Keeps the current year's window for 24 hours after Yalda night ends so the
+ * "after" phase can be displayed, then rolls forward to next year's 30 Azar.
+ */
+export function getYaldaWindow(now: Date | number = Date.now()): YaldaWindow {
+  const ts = toTimestamp(now);
+  const { jy } = getJalaliParts(new Date(ts));
+  for (const year of [jy, jy + 1]) {
+    const gregorianDate = findAzar30Gregorian(year);
+    const startMs = Date.parse(`${gregorianDate}T18:00:00${TEHRAN_OFFSET}`);
+    const endMs = startMs + YALDA_NIGHT_DURATION_MS;
+    if (ts < endMs + AFTER_WINDOW_MS) {
+      return { jalaliYear: year, gregorianDate, startMs, endMs };
+    }
+  }
+  // Fallback (unreachable in normal Gregorian ranges)
+  const fallbackYear = jy + 1;
+  const gregorianDate = findAzar30Gregorian(fallbackYear);
+  const startMs = Date.parse(`${gregorianDate}T18:00:00${TEHRAN_OFFSET}`);
+  return { jalaliYear: fallbackYear, gregorianDate, startMs, endMs: startMs + YALDA_NIGHT_DURATION_MS };
+}
+
+/**
+ * Returns the current Yalda phase relative to Asia/Tehran Yalda evening/night:
+ * - "before": prior to 30 Azar 18:00
+ * - "night":  30 Azar 18:00 until 1 Dey 06:00
+ * - "after":  from 1 Dey 06:00 onward (for 24h before rolling to next year)
  */
 export function getYaldaPhase(now: Date | number = Date.now()): YaldaPhase {
   const ts = toTimestamp(now);
-  if (ts < YALDA_TARGET_MS) return "before";
-  if (ts < YALDA_END_MS) return "night";
+  const w = getYaldaWindow(ts);
+  if (ts < w.startMs) return "before";
+  if (ts < w.endMs) return "night";
   return "after";
 }
 
 /**
  * Returns days / hours / minutes / seconds remaining until Yalda evening.
- * Clamps cleanly to zeros once the target time has passed.
+ * Clamps cleanly to zeros once Yalda night has started.
  */
 export function getYaldaRemaining(now: Date | number = Date.now()): YaldaRemaining {
-  const diff = Math.max(0, YALDA_TARGET_MS - toTimestamp(now));
+  const ts = toTimestamp(now);
+  const w = getYaldaWindow(ts);
+  const diff = Math.max(0, w.startMs - ts);
   const days = Math.floor(diff / MS_PER_DAY);
   const hours = Math.floor((diff % MS_PER_DAY) / MS_PER_HOUR);
   const minutes = Math.floor((diff % MS_PER_HOUR) / MS_PER_MINUTE);
@@ -62,16 +130,62 @@ export function getYaldaRemaining(now: Date | number = Date.now()): YaldaRemaini
   };
 }
 
-/** True from now until the end of Yalda night (default-ON season). */
+/** True during the seasonal window: 14 days before Yalda evening until 24h after it ends. */
 export function isYaldaSeason(now: Date | number = Date.now()): boolean {
-  return getYaldaPhase(now) !== "after";
+  const ts = toTimestamp(now);
+  const w = getYaldaWindow(ts);
+  return ts >= w.startMs - SEASON_LEAD_MS && ts < w.endMs + AFTER_WINDOW_MS;
+}
+
+/** Formats the upcoming Yalda date in Persian (weekday + 30 Azar + Jalali year). */
+export function formatYaldaDateLabel(now: Date | number = Date.now()): string {
+  const w = getYaldaWindow(now);
+  try {
+    const weekday = new Intl.DateTimeFormat("fa-IR", {
+      timeZone: TEHRAN_TZ,
+      weekday: "long",
+    }).format(new Date(w.startMs));
+    const persianYear = new Intl.NumberFormat("fa-IR", { useGrouping: false }).format(w.jalaliYear);
+    return `${weekday} ۳۰ آذر ${persianYear}، ساعت ۱۸:۰۰`;
+  } catch {
+    return `۳۰ آذر ${w.jalaliYear}، ساعت ۱۸:۰۰`;
+  }
+}
+
+/**
+ * Optional QA preview timestamp via `?yaldaPreview=before|night|after`.
+ * Active in non-production environments or when explicitly allowed for admins.
+ */
+export function getPreviewNow(allowInProd = false): number | null {
+  if (typeof window === "undefined") return null;
+  if (process.env.NODE_ENV === "production" && !allowInProd) return null;
+  try {
+    const p = new URLSearchParams(window.location.search).get("yaldaPreview");
+    if (!p) return null;
+    const w = getYaldaWindow(Date.now());
+    if (p === "night") return w.startMs + MS_PER_HOUR;
+    if (p === "before") return w.startMs - 3 * MS_PER_DAY;
+    if (p === "after") return w.endMs + MS_PER_HOUR;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function getEffectiveYaldaNow(allowInProd = false): number {
+  return getPreviewNow(allowInProd) ?? Date.now();
+}
+
+/** Year-scoped localStorage key so opting out one year does not suppress next year's Yalda. */
+export function getYaldaStorageKey(now: Date | number = Date.now()): string {
+  return `${LEGACY_YALDA_THEME_STORAGE_KEY}-${getYaldaWindow(now).jalaliYear}`;
 }
 
 /** Reads explicit user preference from localStorage ("on" | "off"), or null if unset. */
-export function getYaldaThemeOverride(): boolean | null {
+export function getYaldaThemeOverride(now: Date | number = Date.now()): boolean | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(YALDA_THEME_STORAGE_KEY);
+    const raw = window.localStorage.getItem(getYaldaStorageKey(now));
     if (raw === "on" || raw === "1" || raw === "true") return true;
     if (raw === "off" || raw === "0" || raw === "false") return false;
     return null;
@@ -80,14 +194,15 @@ export function getYaldaThemeOverride(): boolean | null {
   }
 }
 
-/** Persists user preference in localStorage and broadcasts to listeners. */
-export function setYaldaThemeOverride(value: boolean | null): void {
+/** Persists user preference in year-scoped localStorage and broadcasts to listeners. */
+export function setYaldaThemeOverride(value: boolean | null, now: Date | number = Date.now()): void {
   if (typeof window === "undefined") return;
+  const key = getYaldaStorageKey(now);
   try {
     if (value === null) {
-      window.localStorage.removeItem(YALDA_THEME_STORAGE_KEY);
+      window.localStorage.removeItem(key);
     } else {
-      window.localStorage.setItem(YALDA_THEME_STORAGE_KEY, value ? "on" : "off");
+      window.localStorage.setItem(key, value ? "on" : "off");
     }
   } catch {
     // Storage unavailable (private browsing / restricted WebView)
@@ -95,37 +210,84 @@ export function setYaldaThemeOverride(value: boolean | null): void {
   window.dispatchEvent(new CustomEvent(YALDA_THEME_EVENT));
 }
 
+/**
+ * Pure resolution rule for whether Yalda theme should be active:
+ * 1. Admin "off" always wins.
+ * 2. If user toggling is allowed and user set an explicit override, respect it.
+ * 3. Admin "on" forces it on.
+ * 4. Otherwise ("auto"), follow the 14-day seasonal calendar window.
+ */
+export function resolveYaldaEnabled(opts: {
+  adminMode: SeasonalThemeMode;
+  allowUserToggle: boolean;
+  userOverride: boolean | null;
+  inSeason: boolean;
+}): boolean {
+  if (opts.adminMode === "off") return false;
+  if (opts.allowUserToggle && opts.userOverride !== null) return opts.userOverride;
+  if (opts.adminMode === "on") return true;
+  return opts.inSeason;
+}
+
+export interface UseYaldaThemeOptions {
+  adminMode?: SeasonalThemeMode;
+  allowUserToggle?: boolean;
+}
+
 export interface YaldaThemeState {
   enabled: boolean;
   inSeason: boolean;
+  canToggle: boolean;
+  phase: YaldaPhase;
   mounted: boolean;
   setEnabled: (next: boolean) => void;
   toggle: () => void;
 }
 
 /**
- * Manages Yalda theme on/off state persisted in localStorage under
- * `yadvare-yalda-theme`. Default ON during Yalda season, OFF afterwards.
+ * Manages Yalda theme on/off state with admin controls + year-scoped localStorage override.
  * Starts disabled before mount to prevent SSR hydration mismatch.
  */
-export function useYaldaTheme(): YaldaThemeState {
+export function useYaldaTheme(options?: UseYaldaThemeOptions): YaldaThemeState {
+  const adminMode: SeasonalThemeMode = options?.adminMode ?? "auto";
+  const allowUserToggle = options?.allowUserToggle ?? true;
+
   const [mounted, setMounted] = useState(false);
   const [inSeason, setInSeason] = useState(false);
+  const [phase, setPhase] = useState<YaldaPhase>("before");
   const [enabled, setEnabledState] = useState(false);
 
   useEffect(() => {
+    // One-time cleanup of pre-year-scoped key so stale opt-outs don't linger.
+    try {
+      window.localStorage.removeItem(LEGACY_YALDA_THEME_STORAGE_KEY);
+    } catch {
+      // Ignore storage access errors
+    }
+
     const sync = () => {
-      const season = isYaldaSeason();
-      const override = getYaldaThemeOverride();
+      const effectiveNow = getEffectiveYaldaNow();
+      const season = isYaldaSeason(effectiveNow);
+      const currentPhase = getYaldaPhase(effectiveNow);
+      const override = getYaldaThemeOverride(effectiveNow);
       setInSeason(season);
-      setEnabledState(override ?? season);
+      setPhase(currentPhase);
+      setEnabledState(
+        resolveYaldaEnabled({
+          adminMode,
+          allowUserToggle,
+          userOverride: override,
+          inSeason: season,
+        })
+      );
     };
 
     sync();
     setMounted(true);
 
     const onStorage = (e: StorageEvent) => {
-      if (e.key === null || e.key === YALDA_THEME_STORAGE_KEY) {
+      const activeKey = getYaldaStorageKey(getEffectiveYaldaNow());
+      if (e.key === null || e.key === activeKey) {
         sync();
       }
     };
@@ -136,23 +298,39 @@ export function useYaldaTheme(): YaldaThemeState {
       window.removeEventListener(YALDA_THEME_EVENT, sync);
       window.removeEventListener("storage", onStorage);
     };
-  }, []);
+  }, [adminMode, allowUserToggle]);
 
-  const setEnabled = useCallback((next: boolean) => {
-    setYaldaThemeOverride(next);
-    setEnabledState(next);
-  }, []);
+  const setEnabled = useCallback(
+    (next: boolean) => {
+      if (adminMode === "off" || !allowUserToggle) return;
+      const effectiveNow = getEffectiveYaldaNow();
+      setYaldaThemeOverride(next, effectiveNow);
+      setEnabledState(next);
+    },
+    [adminMode, allowUserToggle]
+  );
 
   const toggle = useCallback(() => {
-    const current = getYaldaThemeOverride() ?? isYaldaSeason();
+    if (adminMode === "off" || !allowUserToggle) return;
+    const effectiveNow = getEffectiveYaldaNow();
+    const current = resolveYaldaEnabled({
+      adminMode,
+      allowUserToggle,
+      userOverride: getYaldaThemeOverride(effectiveNow),
+      inSeason: isYaldaSeason(effectiveNow),
+    });
     const next = !current;
-    setYaldaThemeOverride(next);
+    setYaldaThemeOverride(next, effectiveNow);
     setEnabledState(next);
-  }, []);
+  }, [adminMode, allowUserToggle]);
+
+  const canToggle = mounted && adminMode !== "off" && allowUserToggle && (adminMode === "on" || inSeason || enabled);
 
   return {
     enabled,
     inSeason,
+    canToggle,
+    phase,
     mounted,
     setEnabled,
     toggle,
